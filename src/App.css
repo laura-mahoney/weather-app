@@ -840,16 +840,19 @@
 /* Results column */
 
 .stage {
+  --orb-size: min(100%, 640px, 60vh);
+  --gap: clamp(28px, 5vh, 48px);
   display: grid;
   justify-items: center;
-  gap: clamp(28px, 5vh, 48px);
+  gap: var(--gap);
 }
 
 .units {
   position: relative;
   z-index: 1;
   display: flex;
-  margin: 0 0 calc(clamp(28px, 5vh, 48px) * -0.5);
+  /* The longest ray reaches 11% of the orb's width past its edge */
+  margin: calc(var(--orb-size) * 0.11 + 18px - var(--gap)) 0 calc(var(--gap) * -0.4);
   padding: 2px;
   border: 2px solid currentColor;
   border-radius: 999px;
@@ -1192,7 +1195,7 @@
 .orb {
   position: relative;
   container-type: inline-size;
-  width: min(100%, 640px, 60vh);
+  width: var(--orb-size);
   aspect-ratio: 1;
 }
 
@@ -1928,13 +1931,10 @@
   }
 
   .stage {
+    --orb-size: min(86%, 42vh, 460px);
+    --gap: 28px;
     order: 1;
-    gap: 28px;
     margin: 40px 0 16px;
-  }
-
-  .orb {
-    width: min(86%, 42vh, 460px);
   }
 
   .controls form {
