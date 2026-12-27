@@ -1,31 +1,158 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
+import AskWizard from './components/AskWizard';
+import Cloud from './components/Cloud';
+import DemoPanel from './components/DemoPanel';
+import Face from './components/Face';
+import HourSlider from './components/HourSlider';
+import SavedPlaces from './components/SavedPlaces';
+import ShareCard from './components/ShareCard';
+import SunRays from './components/SunRays';
 import WeatherForm from './components/WeatherForm';
+import WeatherScene from './components/WeatherScene';
+import useSavedPlaces from './hooks/useSavedPlaces';
 import useWeather from './hooks/useWeather';
+import { getMood } from './lib/face';
+import { loadLastPlace } from './lib/lastPlace';
+import { getMoodHue, RESTING_HUE } from './lib/mood';
+import { isSamePlace, placeKey, placeTitle } from './lib/savedPlaces';
+
+// Development only: open /?demo to try every weather state.
+const IS_DEMO = import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo');
 
 function App() {
-  const { weather, error, getWeather } = useWeather();
+  const { weather, error, lookups, getWeather } = useWeather();
+  const [lastPlace] = useState(loadLastPlace);
+  const { places, readings, savePlaces } = useSavedPlaces();
+  // The place the form starts from. Picking a saved place starts it over.
+  const [form, setForm] = useState({ version: 0, place: lastPlace });
+  // The hour being previewed, tied to one lookup so a new one starts at "now".
+  const [preview, setPreview] = useState({ lookup: 0, hour: 0 });
 
-  const renderWeather = () => {
-    if (!weather) return null;
-    const { coord, main, weather: weatherDetails } = weather;
-    return (
-      <div className='results-container'> 
-        <h2>Weather Information</h2>
-        <p>Latitude: {coord.lat}</p>
-        <p>Longitude: {coord.lon}</p>
-        <p>Temperature: {main.temp} °F</p>
-        <p>Weather: {weatherDetails[0].description}</p>
-      </div>
+  const [demo, setDemo] = useState(null);
+  const orbRef = useRef(null);
+  const [isStartled, setIsStartled] = useState(false);
+  // What the Wizard is doing, also tied to one lookup.
+  const [wizard, setWizard] = useState({ lookup: 0, status: null });
+
+  const handleStrike = useCallback(() => {
+    setIsStartled(true);
+    orbRef.current?.animate(
+      [
+        { transform: 'none' },
+        { transform: 'translateY(-5%) scale(0.97, 1.04)', offset: 0.25 },
+        { transform: 'translateY(0) scale(1.03, 0.97)', offset: 0.6 },
+        { transform: 'none' },
+      ],
+      { duration: 600, easing: 'ease-out' }
     );
+  }, []);
+
+  useEffect(() => {
+    if (!isStartled) return undefined;
+    const timer = setTimeout(() => setIsStartled(false), 1100);
+    return () => clearTimeout(timer);
+  }, [isStartled]);
+
+  useEffect(() => {
+    if (wizard.status !== 'talking') return undefined;
+    const timer = setTimeout(() => setWizard({ lookup: 0, status: null }), 3200);
+    return () => clearTimeout(timer);
+  }, [wizard]);
+
+  useEffect(() => {
+    if (lastPlace) getWeather(lastPlace);
+  }, [lastPlace, getWeather]);
+
+  const selectSaved = ({ latitude, longitude, name, label }) => {
+    const place = { latitude, longitude, name, label };
+    setForm(({ version }) => ({ version: version + 1, place }));
+    getWeather(place);
   };
 
+  const isPreviewing = preview.lookup === lookups;
+  const hour = isPreviewing ? preview.hour : 0;
+  const reading = weather && { ...weather.readings[hour], ...demo };
+  // Until the first lookup the page rests at night, under a crescent moon.
+  const time = reading && !reading.isNight ? 'day' : 'night';
+
+  // Each lookup adds a full turn, so the glow sweeps the whole color wheel
+  // before it settles, even when the temperature has not changed.
+  const moodHue = (reading ? getMoodHue(reading.temp) : RESTING_HUE) - 360 * lookups;
+
+  const current = weather && { ...weather.place, name: weather.name };
+  const savedCurrent = current && places.find((place) => isSamePlace(place, current));
+  // The big orb has the newest reading for its own place.
+  const placeReadings = current
+    ? { ...readings, [placeKey(current)]: { ...weather.readings[0], ...demo } }
+    : readings;
+
+  const wizardStatus = wizard.lookup === lookups ? wizard.status : null;
+  const mood = (isStartled && 'startled') || wizardStatus || getMood(reading);
+
   return (
-    <div className='container'>
-      <h1>Weather Wizard</h1>
-      <WeatherForm getWeather={getWeather} />
-      {error && <p>Error: {error}</p>}
-      {renderWeather()}
-    </div>
+    <main
+      className={weather && isPreviewing ? 'container is-previewing' : 'container'}
+      data-time={time}
+      data-condition={reading?.condition}
+    >
+      <WeatherScene condition={reading?.condition} isNight={time === 'night'} orbRef={orbRef} onStrike={handleStrike} />
+      <div className='controls'>
+        <h1><span>Weather</span> <span>Wizard</span></h1>
+        {!weather && <p className='intro'>See the weather anywhere, right now.</p>}
+        <SavedPlaces
+          places={places}
+          readings={placeReadings}
+          current={current}
+          onSelect={selectSaved}
+          onChange={savePlaces}
+        />
+        <WeatherForm key={form.version} getWeather={getWeather} initialPlace={form.place} />
+        <div aria-live='polite'>
+          {error && <p className='request-error'>{error}</p>}
+        </div>
+        {weather && <AskWizard key={lookups} place={weather.place} name={weather.name} onStatus={(status) => setWizard({ lookup: lookups, status })} />}
+      </div>
+      <div className='stage'>
+        <div className='orb' ref={orbRef} data-mood={mood}>
+          <div
+            className={weather ? 'glow has-mood' : 'glow'}
+            style={{ '--mood-hue': moodHue }}
+            aria-hidden='true'
+          />
+          <SunRays />
+          <Cloud className='cloud cloud-back' />
+          <div className={weather ? 'disc' : 'disc is-crescent'} aria-hidden='true'>
+            <div className='flash' />
+          </div>
+          <Cloud className='cloud cloud-left' />
+          <Cloud className='cloud cloud-right' />
+          <Face mood={mood} isResting={!weather} />
+          <div className='reading' aria-live='polite'>
+            {reading && (
+              <section className='results-container'>
+                <h2>{savedCurrent ? placeTitle(savedCurrent) : weather.name || 'Weather Information'}</h2>
+                <p className='temperature'>
+                  {Math.round(reading.temp)}<span>°F</span>
+                </p>
+                <p className='conditions'>{reading.description}</p>
+                <p className='feels-like'>Feels like {Math.round(reading.feelsLike)}°</p>
+              </section>
+            )}
+          </div>
+        </div>
+        {weather && (
+          <HourSlider
+            readings={weather.readings}
+            timezone={weather.timezone}
+            selected={hour}
+            onSelect={(next) => setPreview({ lookup: lookups, hour: next })}
+          />
+        )}
+        {weather && <ShareCard name={weather.name || 'My weather'} reading={reading} timezone={weather.timezone} />}
+      </div>
+      {IS_DEMO && <DemoPanel demo={demo} onChange={setDemo} />}
+    </main>
   );
 }
 

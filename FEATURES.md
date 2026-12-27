@@ -1,0 +1,57 @@
+# Weather Wizard features
+
+What we've added and when, and what we could add next. Times are US Eastern.
+
+## Added
+
+### December 27, 2026
+
+| Time | Feature | What it does |
+| --- | --- | --- |
+| 12:06 PM | Textured daytime sky | Deeper blue overhead, paler near the horizon, with thin drifting wisps; also on share cards |
+| 11:57 AM | Share cards | Turns the orb into a tall or square picture with a line from the Wizard, to share, save or copy |
+| 11:52 AM | Saved places | A row of up to eight mini orbs with live weather, nicknames, remove and undo |
+| 4:25 AM | The Wizard's face | Expressions that react to weather, temperature, lightning and questions; the eyes follow the cursor |
+| 4:16 AM | Animated weather | Scenes for sunny, partly cloudy, rain, thunderstorms, thunderstorms with rain, and drizzle, plus overcast and snow |
+| 4:16 AM | Day and night | The moon becomes a sun and the sky turns from purple to light blue when it's daytime at that place |
+| 4:06 AM | Place search | Look up a city or ZIP code, see its coordinates, or switch to latitude and longitude |
+| 4:06 AM | Use my location | Finds the weather where you are |
+| 4:06 AM | Next 12 hours | A slider that previews the weather in three-hour steps |
+| 4:06 AM | Ask the Wizard | Advice for your plans; gives sample answers until the AI key is added |
+| 4:06 AM | Last place remembered | Opens with the last place you looked up |
+| 3:56 AM | Mood ring glow | The glow changes color with the temperature |
+| 3:54 AM | Purple glow | A swirling light behind the sun and moon |
+| 3:53 AM | Bolder design | Full-page color with a giant sun or moon |
+| 3:52 AM | Modern design | A cleaner look for desktop and phone |
+| 3:50 AM | Fahrenheit label | Temperatures show °F |
+
+### July 13, 2024
+
+- First version: look up the weather by latitude and longitude.
+
+## Ideas
+
+Not built yet.
+
+### Quick and fun
+
+- **Sound:** soft rain, distant thunder and night crickets, off until you turn it on.
+- **Playful touches:** poke the orb and it wobbles, or flick the clouds away.
+- **Real moon phases:** tonight's actual moon.
+- **Golden hour:** a golden sky at sunrise and sunset.
+- **Warm sunny glow:** gold and orange on sunny days instead of the mood ring colors.
+
+### More useful
+
+- **Best time to go:** the best hour for a run or a walk, marked on the slider.
+- **What to wear:** a tiny outfit that changes with the forecast.
+- **Week ahead:** a small orb for each day. Five days works with today's weather data; seven needs another source.
+
+### Bigger
+
+- **Going online:** planned, waiting for a go-ahead. Usage limits come first, then hosting.
+- **Site link on share cards:** once the site is online.
+- **Morning note:** one useful sentence each morning, based on your routine. Needs the site online and the Wizard connected.
+- **Trip mode:** a packing list for a place and dates.
+- **Phone home screen:** an app icon or widget.
+- **Places on every device:** one saved list for your phone and laptop. Needs accounts.

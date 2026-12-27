@@ -1,52 +1,1828 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;  
-  font-weight: bold;
-}
+/* The page is the sky and the orb is the sun or moon. Both follow the weather
+   and the time of day at the place being shown. */
 
-button {
-  margin: 2rem;
-  padding: 10px 20px;
-  font-size: 28px;
-  cursor: pointer;
-  color: lightblue;
-}
+.container,
+.mini {
+  /* How long one kind of weather takes to become another */
+  --shift: 4s;
 
-button:hover {
-  outline: 2px solid lightblue;
-}
-
-form {
-  margin: 2rem;
-}
-
-div {
-  margin: 1rem;
-}
-
-input {
-  padding: .5rem;
-  float: right;
-
-}
-
-h1 {
-  color: lightblue;
+  /* Night, and the resting state before the first lookup */
+  --sky: #5426d9;
+  --disc: #add8e6;
+  --text: #fff;
+  --panel: rgb(15 13 32 / 55%);
+  --cloud: #a99be6;
+  --cloud-shade: #8576cc;
+  --craters: 0.13;
+  --sunlight: 0;
+  --ray: #ff9f0a;
+  --rays: 0;
+  --air: 0;
+  --wisps: 0;
 }
 
 .container {
-  box-shadow:
-    inset 0 0 50px #fff,      /* inner white */
-    inset 20px 0 80px rgb(0, 106, 255),   /* inner left magenta short */
-    inset -20px 0 80px #0ff,  /* inner right cyan short */
-    inset 20px 0 300px #f0f,  /* inner left magenta broad */
-    inset -20px 0 300px #0ff, /* inner right cyan broad */
-    0 0 50px #fff,            /* outer white */
-    -10px 0 80px #f0f,        /* outer left magenta */
-    10px 0 80px #0ff;         /* outer right cyan */
-  border-radius: 20px;;
-  padding: 60px 60px 60px 60px;
-  background-color: black
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 96px);
+  padding: clamp(24px, 5vw, 80px);
+  color: var(--text);
+  background: var(--sky);
+  overflow: hidden;
+  /* Text flips partway, while the sky is dark or light enough for either */
+  transition:
+    background-color var(--shift) ease,
+    color calc(var(--shift) * 0.1) ease calc(var(--shift) * 0.4);
+}
+
+/* Dragging through the hours should keep up with the finger */
+.container.is-previewing {
+  --shift: 1s;
+}
+
+:is(.container, .mini)[data-condition='clear'] {
+  --sky: #5426d9;
+  --disc: #f1ecff;
+}
+
+:is(.container, .mini)[data-condition='partly-cloudy'] {
+  --sky: #4a27bd;
+  --disc: #d9ccff;
+}
+
+:is(.container, .mini)[data-condition='cloudy'] {
+  --sky: #46309c;
+  --disc: #c3b8ea;
+}
+
+:is(.container, .mini)[data-condition='drizzle'] {
+  --sky: #3f2f9e;
+  --disc: #8fe6df;
+}
+
+:is(.container, .mini)[data-condition='rain'] {
+  --sky: #31248a;
+  --disc: #7db4ff;
+}
+
+:is(.container, .mini)[data-condition='thunder'] {
+  --sky: #2c1768;
+  --disc: #c79aff;
+}
+
+:is(.container, .mini)[data-condition='thunder-rain'] {
+  --sky: #21135a;
+  --disc: #929cff;
+}
+
+:is(.container, .mini)[data-condition='snow'] {
+  --sky: #4a42a8;
+  --disc: #ffffff;
+}
+
+:is(.container, .mini)[data-time='day'] {
+  --text: var(--ink);
+  --panel: rgb(15 13 32 / 86%);
+  --cloud: #ffffff;
+  --cloud-shade: #d3e4f3;
+  --craters: 0;
+  --sunlight: 0.75;
+  --rays: 1;
+  --air: 0.55;
+  --wisps: 0.2;
+}
+
+:is(.container, .mini)[data-time='day'][data-condition='clear'] {
+  --sky: #8ed3ff;
+  --disc: #ffd43b;
+  --ray: #ff9f0a;
+  --air: 0.7;
+  --wisps: 0.3;
+}
+
+:is(.container, .mini)[data-time='day'][data-condition='partly-cloudy'] {
+  --sky: #a4dafb;
+  --disc: #ffe08a;
+  --ray: #ffb02e;
+  --air: 0.7;
+  --wisps: 0.34;
+}
+
+:is(.container, .mini)[data-time='day'][data-condition='cloudy'] {
+  --sky: #b4d6ec;
+  --disc: #e6edf5;
+  --ray: #f2b84b;
+}
+
+:is(.container, .mini)[data-time='day'][data-condition='drizzle'] {
+  --sky: #a6d5e8;
+  --disc: #93e8df;
+  --ray: #1fa79c;
+}
+
+:is(.container, .mini)[data-time='day'][data-condition='rain'] {
+  --sky: #94c4e3;
+  --disc: #74b6ff;
+  --ray: #2f78dd;
+}
+
+:is(.container, .mini)[data-time='day'][data-condition='thunder'] {
+  --sky: #a3bfe6;
+  --disc: #cba4ff;
+  --ray: #8a45f0;
+}
+
+:is(.container, .mini)[data-time='day'][data-condition='thunder-rain'] {
+  --sky: #8db1dc;
+  --disc: #9aa6ff;
+  --ray: #4d5be8;
+}
+
+:is(.container, .mini)[data-time='day'][data-condition='snow'] {
+  --sky: #bfe2f7;
+  --disc: #ffffff;
+  --ray: #5aa6e8;
+}
+
+:is(.container, .mini)[data-condition^='thunder'] {
+  --cloud: #5b4b96;
+  --cloud-shade: #43357a;
+}
+
+:is(.container, .mini)[data-time='day'][data-condition^='thunder'] {
+  --cloud: #7787b4;
+  --cloud-shade: #5f6d9c;
+  --sunlight: 0.2;
+}
+
+:is(.container, .mini)[data-time='day'][data-condition='rain'] {
+  --cloud: #dbe7f3;
+  --cloud-shade: #a9c0d9;
+  --sunlight: 0.2;
+}
+
+:is(.container, .mini)[data-time='day'][data-condition='drizzle'] {
+  --sunlight: 0.4;
+}
+
+/* The moving weather behind everything */
+
+.scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Daytime air: deeper blue overhead, pale toward the horizon */
+.sky-depth {
+  position: absolute;
+  inset: 0;
+  opacity: var(--air);
+  background: linear-gradient(
+    rgb(28 118 214 / 34%),
+    rgb(70 160 235 / 12%) 34%,
+    rgb(255 255 255 / 10%) 62%,
+    rgb(255 255 255 / 48%)
+  );
+  transition: opacity var(--shift) ease;
+}
+
+/* High, thin clouds: stretched noise, faded at the top and bottom */
+.sky-wisps {
+  position: absolute;
+  inset: -12%;
+  opacity: var(--wisps);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none' viewBox='0 0 1600 1000'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0016 .0075' numOctaves='6' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.9 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='1600' height='1000' filter='url(%23w)'/%3E%3C/svg%3E") center / cover;
+  -webkit-mask: linear-gradient(transparent 8%, #000 32%, #000 60%, transparent 92%);
+  mask: linear-gradient(transparent 8%, #000 32%, #000 60%, transparent 92%);
+  animation: wisps-drift 90s ease-in-out infinite alternate;
+  transition: opacity var(--shift) ease;
+}
+
+@keyframes wisps-drift {
+  from {
+    transform: skewY(-7deg) translateX(-3%);
+  }
+  to {
+    transform: skewY(-7deg) translateX(3%);
+  }
+}
+
+.cloud-top {
+  fill: var(--cloud);
+  transition: fill var(--shift) ease;
+}
+
+.cloud-shade {
+  fill: var(--cloud-shade);
+  transition: fill var(--shift) ease;
+}
+
+.far-cloud {
+  position: absolute;
+  top: 7%;
+  left: 0;
+  width: 300px;
+  opacity: 0;
+  animation: cloud-cross 95s linear -28s infinite;
+  transition: opacity var(--shift) ease;
+}
+
+.far-cloud:nth-of-type(2) {
+  top: 34%;
+  width: 210px;
+  animation-duration: 130s;
+  animation-delay: -60s;
+}
+
+.far-cloud:nth-of-type(3) {
+  top: 66%;
+  width: 380px;
+  animation-duration: 110s;
+  animation-delay: -88s;
+}
+
+.container[data-condition]:not([data-condition='clear']) .far-cloud {
+  opacity: 0.16;
+}
+
+.container[data-time='day']:not([data-condition='clear']) .far-cloud {
+  opacity: 0.5;
+}
+
+.container[data-condition='partly-cloudy'] .far-cloud:nth-of-type(3) {
+  opacity: 0;
+}
+
+@keyframes cloud-cross {
+  from {
+    transform: translateX(-400px);
+  }
+  to {
+    transform: translateX(calc(100vw + 20px));
+  }
+}
+
+.controls {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  justify-self: end;
+}
+
+.controls h1 {
+  margin: 0;
+  font-size: clamp(3.5rem, 8.2vw, 8rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.controls h1 span {
+  display: block;
+}
+
+.controls h1 + :is(form, .places) {
+  margin-top: 32px;
+}
+
+.intro {
+  margin: 24px 0 28px;
+  font-size: 1.25rem;
+}
+
+/* Saved places: a row of small orbs, each with its own sky */
+
+.places {
+  margin-bottom: 24px;
+}
+
+.places-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.places h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.places-heading button {
+  padding: 6px 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.places-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 4px;
+  margin: 4px 0 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.places-row button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  width: 84px;
+  padding: 6px 2px;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.place-name {
+  display: -webkit-box;
+  max-width: 100%;
+  margin-top: 8px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.mini {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: var(--sky);
+  border-radius: 50%;
+  /* Keeps a sky visible against a page of the same color */
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 45%);
+  transition:
+    background-color var(--shift) ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
+}
+
+.places-row button:hover .mini {
+  transform: scale(1.07);
+}
+
+.places-row [aria-current='true'] .mini {
+  box-shadow: 0 0 0 4px currentColor;
+}
+
+.places-row [aria-current='true'] .place-name {
+  font-weight: 700;
+}
+
+.mini-disc {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  background: var(--disc);
+  border-radius: 50%;
+  transition: background-color var(--shift) ease;
+}
+
+.mini .face {
+  top: 26%;
+  left: 7%;
+  width: 86%;
+}
+
+.mini-cloud {
+  position: absolute;
+  right: -5px;
+  bottom: 3px;
+  width: 32px;
+  opacity: 0;
+  transition: opacity var(--shift) ease;
+}
+
+.mini[data-condition]:not([data-condition='clear']) .mini-cloud {
+  opacity: 1;
+}
+
+.mini-weather {
+  position: absolute;
+  right: -3px;
+  bottom: -9px;
+  width: 28px;
+  overflow: visible;
+}
+
+.mini-weather path {
+  opacity: 0;
+  transition: opacity var(--shift) ease;
+}
+
+.mini-drops,
+.mini-flakes {
+  fill: none;
+  stroke: #3f8cff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.mini-flakes {
+  stroke: #fff;
+  stroke-width: 3.4;
+}
+
+.mini-bolt {
+  fill: #ffd43b;
+}
+
+.mini:is([data-condition='rain'], [data-condition='drizzle'], [data-condition='thunder-rain']) .mini-drops,
+.mini[data-condition^='thunder'] .mini-bolt,
+.mini[data-condition='snow'] .mini-flakes {
+  opacity: 1;
+}
+
+.mini-add {
+  background: none;
+  box-shadow: none;
+  border: 2px dashed currentColor;
+}
+
+.mini-add svg {
+  width: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.places-full {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+}
+
+.places-edit {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.places-edit li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.places-edit .mini {
+  /* Room for the ring at the edge of the column */
+  margin-left: 2px;
+}
+
+.places-edit input,
+.places-edit p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+}
+
+.places-edit input {
+  height: 48px;
+  padding: 0 14px;
+  color: var(--ink);
+  background: #fff;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 600;
+}
+
+.places-edit li > button {
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.places button:focus-visible,
+.places input:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Form */
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  height: 60px;
+  padding: 0 18px;
+  color: var(--ink);
+  background: #fff;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.field input::placeholder {
+  color: #6d6885;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.field-error,
+.request-error {
+  padding: 8px 12px;
+  color: #8f1022;
+  background: #ffe3e3;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.field-error {
+  margin: 8px 0 0;
+}
+
+.request-error {
+  margin: 16px 0 0;
+}
+
+.place-field {
+  grid-column: 1 / -1;
+}
+
+/* Several places share the name: pick one */
+.matches-label {
+  margin: 14px 0 8px;
+  font-weight: 600;
+}
+
+.matches {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border-radius: 14px;
+}
+
+.matches button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 18px;
+  color: var(--ink);
+  background: #fff;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.matches button:hover {
+  background: #e4dcff;
+}
+
+.matches button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -5px;
+  border-radius: 14px;
+}
+
+.match-coordinates {
+  flex: none;
+  color: #57526f;
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.resolved {
+  margin: 12px 0 0;
+  line-height: 1.4;
+}
+
+.resolved strong {
+  display: block;
+}
+
+.resolved span {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.form-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 10px;
+}
+
+.form-links button {
+  padding: 6px 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.form-links button:hover {
+  text-decoration-thickness: 2px;
+}
+
+.submit {
+  width: 100%;
+  height: 64px;
+  margin-top: 8px;
+  color: #fff;
+  background: var(--ink);
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.submit:hover {
+  background: #2b2550;
+}
+
+.submit:active {
+  background: #000;
+}
+
+.field input:focus-visible,
+.form-links button:focus-visible,
+.ask input:focus-visible,
+.ask button:focus-visible,
+.submit:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* Ask the Wizard */
+
+.ask {
+  margin-top: 28px;
+}
+
+.ask label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.ask-row {
+  display: flex;
+  gap: 8px;
+}
+
+.ask input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 18px;
+  color: var(--ink);
+  background: #fff;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+}
+
+.ask input::placeholder {
+  color: #6d6885;
+  opacity: 1;
+}
+
+.ask button {
+  flex: none;
+  min-width: 88px;
+  padding: 0 20px;
+  color: var(--ink);
+  background: var(--disc);
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ask button:hover {
+  background: #fff;
+}
+
+.ask-status {
+  margin: 12px 0 0;
+}
+
+.answer {
+  margin-top: 12px;
+  padding: 16px 18px;
+  color: #fff;
+  background: var(--panel);
+  border-radius: 14px;
+  font-size: 1.125rem;
+}
+
+.answer p {
+  margin: 0;
+}
+
+.answer .answer-sample {
+  margin-bottom: 6px;
+  color: #ffe08a;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Results column */
+
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: clamp(28px, 5vh, 48px);
+}
+
+/* Next 12 hours: an invisible range input covers the strip, so any part of it
+   can be tapped or dragged. The track and thumb below are the visible half. */
+.hours {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 560px);
+}
+
+.hours input {
+  position: absolute;
+  z-index: 1;
+  /* Lines the ends of the range up with the first and last hour */
+  left: calc(50% / var(--count) - 12px);
+  width: calc(100% - 100% / var(--count) + 24px);
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.hours-track {
+  position: relative;
+  height: 6px;
+  margin: 9px calc(50% / var(--count)) 19px;
+  background: color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 3px;
+}
+
+.hours-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(100% * var(--selected) / (var(--count) - 1));
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  background: currentColor;
+  border-radius: 50%;
+  transition: left 150ms ease;
+}
+
+.hours input:focus-visible + .hours-track .hours-thumb {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.hours-list {
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.hours-list span {
+  display: block;
+}
+
+.hours-list strong {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.hours-list .is-selected span:first-child {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Share card */
+
+.share-open {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  margin-top: -12px;
+  padding: 0 22px;
+  color: inherit;
+  background: none;
+  border: 2px solid currentColor;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.share-open:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.share-open:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.share-dialog {
+  width: min(800px, 100vw - 32px);
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  color: #fff;
+  background: #221a4d;
+  border: 0;
+  border-radius: 24px;
+}
+
+.share-dialog::backdrop {
+  background: rgb(15 13 32 / 65%);
+}
+
+.share-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  /* The same height for both sizes, so the buttons stay put */
+  min-height: min(684px, 100dvh - 32px);
+  padding: 32px;
+}
+
+.share-preview {
+  justify-self: center;
+  max-width: 100%;
+  height: auto;
+  max-height: min(620px, 100dvh - 96px);
+  border-radius: 16px;
+}
+
+.share-options {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+}
+
+.share-options h2 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.share-options fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.share-options legend,
+.share-line label {
+  display: block;
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.share-formats {
+  display: flex;
+  gap: 8px;
+}
+
+.share-formats input {
+  position: absolute;
+  opacity: 0;
+}
+
+.share-formats span {
+  display: grid;
+  place-items: center;
+  min-width: 88px;
+  min-height: 44px;
+  padding: 0 16px;
+  background: rgb(255 255 255 / 12%);
+  border-radius: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.share-formats input:checked + span {
+  color: var(--ink);
+  background: #fff;
+}
+
+.share-line {
+  width: 100%;
+}
+
+.share-line input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  color: var(--ink);
+  background: #fff;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+}
+
+.share-link {
+  padding: 8px 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.share-actions button {
+  min-height: 52px;
+  padding: 0 20px;
+  color: #fff;
+  background: rgb(255 255 255 / 12%);
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.share-actions button.is-main {
+  color: var(--ink);
+  background: #ffd43b;
+}
+
+.share-status {
+  margin: 0;
+}
+
+.share-status:empty {
+  display: none;
+}
+
+.share-dialog :is(button, input):focus-visible,
+.share-formats input:focus-visible + span {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 620px) {
+  .share-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    min-height: 0;
+    padding: 20px;
+  }
+
+  .share-preview {
+    max-height: 38dvh;
+  }
+
+  .share-options {
+    gap: 16px;
+  }
+}
+
+/* Sun or moon */
+
+.orb {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 640px, 60vh);
+  aspect-ratio: 1;
+}
+
+/* Registered as numbers so the browser can animate them */
+@property --mood-hue {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 280;
+}
+
+@property --mood-spread {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+/* A lopsided, blurred color wheel turns against two orbiting flares, so
+   bright light keeps sweeping around the edge of the disc. */
+.glow {
+  position: absolute;
+  inset: -8%;
+  animation: glow-pulse 5s ease-in-out infinite alternate;
+  transition:
+    --mood-hue 3.2s cubic-bezier(0.3, 0, 0.15, 1),
+    --mood-spread 3.2s ease;
+}
+
+/* With a reading, neighboring colors fan out for a mood ring shimmer */
+.glow.has-mood {
+  --mood-spread: 1.7;
+}
+
+/* Dragging through the hours should feel immediate */
+.is-previewing .glow {
+  transition-duration: 500ms;
+}
+
+.glow::before,
+.glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.glow::before {
+  background: conic-gradient(
+    hsl(calc(var(--mood-hue) + 0 * var(--mood-spread)) 100% 57%),
+    hsl(calc(var(--mood-hue) + 18 * var(--mood-spread)) 100% 74%),
+    hsl(calc(var(--mood-hue) - 16 * var(--mood-spread)) 100% 56%),
+    hsl(calc(var(--mood-hue) + 6 * var(--mood-spread)) 100% 62%),
+    hsl(calc(var(--mood-hue) - 20 * var(--mood-spread)) 100% 54%),
+    hsl(calc(var(--mood-hue) + 22 * var(--mood-spread)) 100% 77%),
+    hsl(calc(var(--mood-hue) + 0 * var(--mood-spread)) 100% 57%)
+  );
+  border-radius: 58% 42% 47% 53% / 45% 56% 44% 55%;
+  filter: blur(36px);
+  animation: glow-spin 11s linear infinite;
+}
+
+.glow::after {
+  background:
+    radial-gradient(circle at 20% 24%, hsl(calc(var(--mood-hue) + 17 * var(--mood-spread)) 100% 86%), transparent 36%),
+    radial-gradient(circle at 82% 74%, hsl(calc(var(--mood-hue) + 7 * var(--mood-spread)) 100% 70%), transparent 40%);
+  border-radius: 44% 56% 55% 45% / 57% 43% 57% 43%;
+  filter: blur(18px);
+  animation: glow-spin 7s linear infinite reverse;
+}
+
+@keyframes glow-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes glow-pulse {
+  from {
+    transform: scale(0.97);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.rays {
+  position: absolute;
+  inset: -12%;
+  fill: none;
+  stroke: var(--ray);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  opacity: var(--rays);
+  /* Shrunk, the rays hide behind the disc */
+  transform: scale(calc(0.8 + 0.2 * var(--rays)));
+  transition:
+    transform var(--shift) cubic-bezier(0.3, 0, 0.2, 1),
+    opacity var(--shift) ease,
+    stroke var(--shift) ease;
+}
+
+.rays g {
+  animation: glow-spin 60s linear infinite;
+}
+
+/* A bite moves off the disc, so the resting crescent fills into a full moon */
+@property --bite-x {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: -52%;
+}
+
+@property --bite-y {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: -6%;
+}
+
+.disc {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--disc);
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(circle 48cqi at var(--bite-x) var(--bite-y), transparent 99.4%, #000 100%);
+  mask: radial-gradient(circle 48cqi at var(--bite-x) var(--bite-y), transparent 99.4%, #000 100%);
+  transition:
+    background-color var(--shift) ease,
+    --bite-x 2.6s cubic-bezier(0.3, 0, 0.2, 1),
+    --bite-y 2.6s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.disc.is-crescent {
+  --bite-x: 28%;
+  --bite-y: 36%;
+}
+
+/* Craters by night, a sunlit edge by day */
+.disc::before,
+.disc::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--shift) ease;
+}
+
+.disc::before {
+  opacity: var(--craters);
+  background:
+    radial-gradient(circle at 17% 33%, var(--ink) 6%, transparent 6.4%),
+    radial-gradient(circle at 26% 17%, var(--ink) 3%, transparent 3.4%),
+    radial-gradient(circle at 88% 42%, var(--ink) 7%, transparent 7.4%),
+    radial-gradient(circle at 73% 86%, var(--ink) 4%, transparent 4.4%),
+    radial-gradient(circle at 70% 10%, var(--ink) 4.5%, transparent 4.9%),
+    radial-gradient(circle at 21% 78%, var(--ink) 4.5%, transparent 4.9%);
+}
+
+.disc::after {
+  opacity: var(--sunlight);
+  background: radial-gradient(circle at 28% 16%, #fff3b0, rgb(255 226 110 / 55%) 24%, transparent 56%);
+}
+
+/* Lightning lights the orb; the scene sets --flash on each strike */
+.flash {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: #fff;
+  opacity: calc(var(--flash, 0) * 0.8);
+}
+
+.reading {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  /* Leaves the lower part of the orb to the face */
+  padding-bottom: 27cqi;
+  color: var(--ink);
+}
+
+/* The face. Expressions are listed in src/lib/face.js. */
+.face {
+  position: absolute;
+  z-index: 1;
+  top: 65%;
+  left: 29%;
+  width: 42%;
+  overflow: visible;
+  fill: var(--ink);
+  pointer-events: none;
+  transition: transform 2.6s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+/* Asleep on the crescent until the first lookup */
+.face.is-resting {
+  transform: translate(81%, -78%) rotate(-14deg) scale(0.52);
+}
+
+.face :is(.eye-line, .mouth-line, .brow, .zzz path) {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mouth-line,
+.eye-line {
+  transition:
+    d 400ms ease,
+    opacity 150ms ease;
+}
+
+.eye-look {
+  transform: translate(calc(var(--look-x, 0) * 3px), calc(var(--look-y, 0) * 3px));
+  transition: transform 180ms ease-out;
+}
+
+.eye-open {
+  transition: transform 200ms ease;
+}
+
+.eye-shine,
+.glint {
+  fill: #fff;
+}
+
+.eye-open ellipse,
+.eye-open circle {
+  transform-origin: 0 0;
+  animation: blink 5.2s infinite;
+}
+
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: none;
+  }
+  97.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+.eye-line,
+.brow,
+.mouth-open,
+.shades,
+.sweat,
+.zzz {
+  opacity: 0;
+}
+
+.face:is([data-eyes='closed'], [data-eyes='arched']) .eye-open {
+  transform: scaleY(0);
+}
+
+.face:is([data-eyes='closed'], [data-eyes='arched']) .eye-line {
+  opacity: 1;
+}
+
+.face[data-eyes='wide'] .eye-open {
+  transform: scale(1.35);
+}
+
+.mouth-open {
+  transform: scaleY(0.1);
+  transition:
+    transform 200ms ease,
+    opacity 150ms ease;
+}
+
+.tongue {
+  fill: #ff7d92;
+}
+
+.face[data-mouth='open'] .mouth-line {
+  opacity: 0;
+}
+
+.face[data-mouth='open'] .mouth-open {
+  opacity: 1;
+  transform: none;
+}
+
+.cheek {
+  fill: #ff6f91;
+  opacity: 0.42;
+  transition: fill 1s ease;
+}
+
+.brow {
+  transition:
+    transform 300ms ease,
+    opacity 300ms ease;
+}
+
+/* Rain: unimpressed */
+.face[data-mood='grumpy'] .brow {
+  opacity: 1;
+  transform: translateY(1px) rotate(16deg);
+}
+
+.face[data-mood='grumpy'] g:nth-of-type(2) > .brow {
+  transform: translateY(1px) rotate(-16deg);
+}
+
+/* Storms: worried, glancing around */
+.face[data-mood='nervous'] .brow {
+  opacity: 1;
+  transform: rotate(-16deg);
+}
+
+.face[data-mood='nervous'] g:nth-of-type(2) > .brow {
+  transform: rotate(16deg);
+}
+
+.face[data-mood='nervous'] .eye-look {
+  animation: glance 3.4s ease-in-out infinite;
+}
+
+@keyframes glance {
+  0%,
+  20% {
+    transform: translate(-3px, -2px);
+  }
+  35%,
+  60% {
+    transform: translate(3px, -2px);
+  }
+  75%,
+  100% {
+    transform: translate(-3px, -2px);
+  }
+}
+
+/* Drizzle: watching the drops. Thinking: searching the sky. */
+.face[data-mood='curious'] .eye-look {
+  transform: translate(calc(var(--look-x, 0) * 2px), -3px);
+}
+
+.face[data-mood='thinking'] .eye-look {
+  transform: translate(4px, -4px);
+}
+
+.face[data-mood='thinking'] .brow {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.face[data-mood='startled'] .mouth-open {
+  transform: scale(0.72, 0.95);
+}
+
+.face[data-mood='startled'] .tongue {
+  opacity: 0;
+}
+
+.face[data-mood='talking'] .mouth-open {
+  animation: talk 280ms ease-in-out infinite alternate;
+}
+
+@keyframes talk {
+  from {
+    transform: scale(0.85, 0.3);
+  }
+  to {
+    transform: scale(0.95, 0.9);
+  }
+}
+
+/* Warm and sunny: sunglasses slide on */
+.shades {
+  transform: translateY(-26px) rotate(-8deg);
+  transition:
+    transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 300ms ease;
+}
+
+.glint {
+  opacity: 0.35;
+}
+
+.face[data-mood='shades'] .shades {
+  opacity: 1;
+  transform: none;
+}
+
+/* Too hot */
+.sweat {
+  fill: #3f9dff;
+}
+
+.face[data-mood='hot'] .sweat {
+  animation: sweat 2.4s ease-in infinite;
+}
+
+@keyframes sweat {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+/* Freezing: blue cheeks and a shiver every few seconds */
+.face[data-mood='shiver'] .cheek {
+  fill: #3f86ff;
+}
+
+.orb[data-mood='shiver'] {
+  animation: shiver 3.2s linear infinite;
+}
+
+@keyframes shiver {
+  0%,
+  58%,
+  100% {
+    transform: none;
+  }
+  62%,
+  70%,
+  78%,
+  86%,
+  94% {
+    transform: translateX(-0.5%) rotate(-0.4deg);
+  }
+  66%,
+  74%,
+  82%,
+  90%,
+  97% {
+    transform: translateX(0.5%) rotate(0.4deg);
+  }
+}
+
+/* Asleep: slow breathing and drifting z's */
+.orb[data-mood='asleep'] {
+  animation: breathe 5s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  to {
+    transform: scale(1.014);
+  }
+}
+
+.face[data-mood='asleep'] .zzz {
+  opacity: 1;
+}
+
+.zzz path {
+  opacity: 0;
+  animation: snooze 4.8s ease-out infinite;
+}
+
+.zzz path:nth-child(2) {
+  animation-delay: 1.6s;
+}
+
+.zzz path:nth-child(3) {
+  animation-delay: 3.2s;
+}
+
+@keyframes snooze {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px) scale(0.7);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(12px, -18px) scale(1.2);
+  }
+}
+
+/* Clouds gather around the orb, clear of the reading */
+.cloud {
+  position: absolute;
+  opacity: 0;
+  transition:
+    opacity var(--shift) ease,
+    translate var(--shift) cubic-bezier(0.2, 0, 0.1, 1);
+  animation: cloud-drift 9s ease-in-out infinite alternate;
+}
+
+.cloud-back {
+  top: 1%;
+  right: -15%;
+  width: 46%;
+  translate: 60% 0;
+}
+
+.cloud-left {
+  bottom: 1%;
+  left: -15%;
+  width: 46%;
+  translate: -60% 0;
+  animation-duration: 12s;
+}
+
+.cloud-right {
+  right: -12%;
+  bottom: 9%;
+  width: 36%;
+  translate: 60% 0;
+  animation-duration: 10s;
+  animation-delay: -4s;
+}
+
+.container[data-condition]:not([data-condition='clear']) :is(.cloud-back, .cloud-left) {
+  opacity: 1;
+  translate: none;
+}
+
+.container[data-condition]:not([data-condition='clear'], [data-condition='partly-cloudy']) .cloud-right {
+  opacity: 1;
+  translate: none;
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-3%);
+  }
+  to {
+    transform: translateX(4%);
+  }
+}
+
+.results-container {
+  width: 74cqi;
+  text-align: center;
+}
+
+.results-container h2 {
+  margin: 0;
+  font-size: clamp(1.0625rem, 5.4cqi, 2.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.temperature {
+  position: relative;
+  width: fit-content;
+  margin: 1cqi auto 1.5cqi;
+  font-size: 32cqi;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+
+.temperature span {
+  position: absolute;
+  top: 0.35em;
+  left: calc(100% + 0.25em);
+  font-size: 0.24em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.conditions {
+  margin: 0;
+  font-size: clamp(1rem, 4.8cqi, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.feels-like {
+  margin: 1cqi 0 0;
+  font-size: clamp(0.9375rem, 3.6cqi, 1.375rem);
+}
+
+.conditions::first-letter {
+  text-transform: uppercase;
+}
+
+/* Narrow screens: title, then the disc, then the form */
+@media (max-width: 760px) {
+  .container {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+    align-content: start;
+    gap: 0;
+  }
+
+  /* Lets the disc sit between the title and the form */
+  .controls {
+    display: contents;
+  }
+
+  .controls > * {
+    position: relative;
+    z-index: 1;
+    order: 2;
+  }
+
+  .controls h1 {
+    order: 0;
+    font-size: min(11.8vw, 4.9rem);
+    white-space: nowrap;
+  }
+
+  /* Like the title, saved places stay above the orb, and scroll sideways */
+  .controls .places {
+    order: 0;
+    margin: 12px 0 20px;
+  }
+
+  .places-row {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * clamp(24px, 5vw, 80px));
+    padding: 0 calc(clamp(24px, 5vw, 80px) - 8px) 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .places-row li {
+    flex: none;
+  }
+
+  .controls h1 span {
+    display: inline;
+  }
+
+  .stage {
+    order: 1;
+    gap: 28px;
+    margin: 40px 0 16px;
+  }
+
+  .orb {
+    width: min(86%, 42vh, 460px);
+  }
+
+  .controls form {
+    margin-top: 16px;
+  }
+
+  .intro {
+    margin: 24px 0 20px;
+  }
+}
+
+@media (max-width: 1000px) and (min-width: 761px), (max-width: 380px) {
+  .fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .hours-list {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .container,
+  .disc,
+  .disc::before,
+  .disc::after,
+  .rays,
+  .cloud,
+  .far-cloud,
+  .sky-depth,
+  .sky-wisps,
+  .cloud-top,
+  .cloud-shade,
+  .hours-thumb,
+  .mini,
+  .mini-disc,
+  .mini-cloud,
+  .mini-weather path,
+  .submit {
+    transition: none;
+  }
+
+  .rays g,
+  .cloud,
+  .far-cloud,
+  .sky-wisps,
+  .orb[data-mood],
+  .face,
+  .face *,
+  .glow,
+  .glow::before,
+  .glow::after {
+    animation: none !important;
+    transition: none;
+  }
+
+  .zzz path:first-child {
+    opacity: 0.9;
+  }
+}
+
+/* Development only: the /?demo switcher */
+.demo {
+  position: fixed;
+  z-index: 10;
+  bottom: 12px;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  background: var(--ink);
+  border-radius: 14px;
+  transform: translateX(-50%);
+}
+
+.demo button {
+  padding: 6px 12px;
+  color: #fff;
+  background: #2b2550;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.demo button[aria-pressed='true'],
+.demo .demo-time {
+  color: var(--ink);
+  background: #ffd43b;
 }
