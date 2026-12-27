@@ -8,6 +8,7 @@ What we've added and when, and what we could add next. Times are US Eastern.
 
 | Time | Feature | What it does |
 | --- | --- | --- |
+| 12:45 PM | Light and shadow | A rounded sun and moon, puffy clouds that cast shadows, dented craters and shaped rays; also on mini orbs and share cards |
 | 12:06 PM | Textured daytime sky | Deeper blue overhead, paler near the horizon, with thin drifting wisps; also on share cards |
 | 11:57 AM | Share cards | Turns the orb into a tall or square picture with a line from the Wizard, to share, save or copy |
 | 11:52 AM | Saved places | A row of up to eight mini orbs with live weather, nicknames, remove and undo |

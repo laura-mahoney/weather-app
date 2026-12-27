@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import AskWizard from './components/AskWizard';
 import Cloud from './components/Cloud';
+import Craters from './components/Craters';
 import DemoPanel from './components/DemoPanel';
 import Face from './components/Face';
 import HourSlider from './components/HourSlider';
@@ -123,6 +124,8 @@ function App() {
           <SunRays />
           <Cloud className='cloud cloud-back' />
           <div className={weather ? 'disc' : 'disc is-crescent'} aria-hidden='true'>
+            <div className='disc-shade' />
+            <Craters />
             <div className='flash' />
           </div>
           <Cloud className='cloud cloud-left' />

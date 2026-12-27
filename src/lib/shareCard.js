@@ -2,7 +2,7 @@
 // fractions of its width, matching the page's styles.
 import { FACES, getMood } from './face';
 import { getMoodHue } from './mood';
-import { CLOUD_SHAPES, CRATERS, FACE_SHAPES } from './shapes';
+import { CLOUD_OUTLINE, CLOUD_PUFFS, CRATERS, FACE_SHAPES } from './shapes';
 
 export const FORMATS = {
   // Stories cover the top and bottom of the picture with their own buttons.
@@ -12,7 +12,7 @@ export const FORMATS = {
 
 const INK = '#0f0d20';
 const FONT = 'Inter, system-ui, Avenir, Helvetica, Arial, sans-serif';
-const COLORS = ['sky', 'disc', 'text', 'cloud', 'cloud-shade', 'ray'];
+const COLORS = ['sky', 'disc', 'text', 'cloud', 'cloud-shade', 'ray', 'shade'];
 const AMOUNTS = ['craters', 'sunlight', 'rays', 'air', 'wisps'];
 
 // The page's styles decide the colors for each kind of weather.
@@ -32,6 +32,18 @@ const makeRandom = () => {
     seed = (seed * 16807) % 2147483647;
     return min + (seed / 2147483647) * (max - min);
   };
+};
+
+// Blends two #rrggbb colors, optionally see-through.
+const blend = (from, to, amount, alpha = 1) => {
+  const channel = (color, i) => parseInt(color.slice(1 + i * 2, 3 + i * 2), 16);
+  const mixed = [0, 1, 2].map((i) => Math.round(channel(from, i) + (channel(to, i) - channel(from, i)) * amount));
+  return `rgba(${mixed.join(', ')}, ${alpha})`;
+};
+const fade = (color, alpha) => blend(color, color, 0, alpha);
+const addStops = (gradient, stops) => {
+  stops.forEach(([offset, color]) => gradient.addColorStop(offset, color));
+  return gradient;
 };
 
 const within = (context, draw) => {
@@ -165,7 +177,11 @@ const drawRays = (context, orb, palette) => {
     context.translate(orb.x, orb.y);
     context.scale(unit, unit);
     context.globalAlpha = palette.rays;
-    context.strokeStyle = palette.ray;
+    context.strokeStyle = addStops(context.createLinearGradient(-1.4, 0, 1.4, 0), [
+      [0, blend(palette.ray, '#ffffff', 0.5)],
+      [0.45, palette.ray],
+      [1, blend(palette.ray, '#5a1030', 0.22)],
+    ]);
     context.lineWidth = 2.8;
     context.lineCap = 'round';
     for (let i = 0; i < 16; i += 1) {
@@ -188,12 +204,34 @@ const drawDisc = (context, orb, palette) => {
     context.fillStyle = palette.disc;
     context.fillRect(0, 0, size, size);
 
+    // Round it: the far side falls into shade.
+    const fill = (x, y, reach, stops) => {
+      context.fillStyle = addStops(
+        context.createRadialGradient(x * size, y * size, 0, x * size, y * size, reach * size),
+        stops
+      );
+      context.fillRect(0, 0, size, size);
+    };
+    fill(0.34, 0.28, 0.98, [
+      [0.34, fade(palette.shade, 0)],
+      [0.56, fade(palette.shade, 0.22)],
+      [0.8, fade(palette.shade, 0.72)],
+    ]);
+
     context.globalAlpha = palette.craters;
-    context.fillStyle = INK;
     CRATERS.forEach(([x, y, r]) => {
-      // CSS sizes these against the farthest corner of the disc's box.
-      const corner = Math.hypot(Math.max(x, 1 - x), Math.max(y, 1 - y));
-      dot(context, x * size, y * size, r * corner * size);
+      const edge = [(x - r * 0.7) * size, (y - r * 0.7) * size, (x + r * 0.7) * size, (y + r * 0.7) * size];
+      context.fillStyle = addStops(context.createLinearGradient(...edge), [
+        [0, fade(INK, 0.32)],
+        [1, fade(INK, 0.07)],
+      ]);
+      dot(context, x * size, y * size, r * size);
+      context.strokeStyle = addStops(context.createLinearGradient(...edge), [
+        [0.45, 'rgba(255, 255, 255, 0)'],
+        [1, 'rgba(255, 255, 255, 0.75)'],
+      ]);
+      context.lineWidth = 0.007 * size;
+      context.stroke();
     });
 
     context.globalAlpha = palette.sunlight;
@@ -203,6 +241,18 @@ const drawDisc = (context, orb, palette) => {
     sun.addColorStop(1, 'rgba(255, 226, 110, 0)');
     context.fillStyle = sun;
     context.fillRect(0, 0, size, size);
+
+    context.globalAlpha = 1;
+    fill(0.3, 0.2, 1.06, [
+      [0, 'rgba(255, 255, 255, 0.7)'],
+      [0.17, 'rgba(255, 255, 255, 0.22)'],
+      [0.4, 'rgba(255, 255, 255, 0)'],
+    ]);
+    // Light bouncing back along the lower edge.
+    fill(0.47, 0.465, 0.55, [
+      [0.92, 'rgba(255, 255, 255, 0)'],
+      [1, 'rgba(255, 255, 255, 0.4)'],
+    ]);
   });
 };
 
@@ -212,10 +262,31 @@ const drawCloud = (context, orb, palette, left, top, width) => {
   within(context, () => {
     context.translate(orb.x - orb.r + left * size, orb.y - orb.r + top * size);
     context.scale((width * size) / 200, (width * size) / 200);
-    context.fillStyle = palette['cloud-shade'];
-    context.fill(new Path2D(CLOUD_SHAPES.shade));
-    context.fillStyle = palette.cloud;
-    context.fill(new Path2D(CLOUD_SHAPES.top));
+    const outline = new Path2D(CLOUD_OUTLINE);
+    const [body, dark] = [palette.cloud, palette['cloud-shade']];
+    context.fillStyle = body;
+    within(context, () => {
+      context.shadowColor = blend(palette.shade, INK, 0.55, 0.5);
+      context.shadowBlur = size * 0.045;
+      context.shadowOffsetX = size * -0.006;
+      context.shadowOffsetY = size * 0.024;
+      context.fill(outline);
+    });
+    context.clip(outline);
+    CLOUD_PUFFS.forEach(([x, y, r]) => {
+      const [lightX, lightY] = [x - r * 0.28, y - r * 0.48];
+      context.fillStyle = addStops(context.createRadialGradient(lightX, lightY, 0, lightX, lightY, r * 1.56), [
+        [0, blend(body, '#ffffff', 0.45)],
+        [0.5, body],
+        [1, blend(body, dark, 0.5)],
+      ]);
+      dot(context, x, y, r);
+    });
+    context.fillStyle = addStops(context.createLinearGradient(0, 0, 0, 116), [
+      [0.45, fade(dark, 0)],
+      [1, fade(dark, 0.95)],
+    ]);
+    context.fill(outline);
   });
 };
 
@@ -240,10 +311,15 @@ const drawFace = (context, orb, mood) => {
 
     [-1, 1].forEach((side) => {
       within(context, () => {
-        context.globalAlpha = 0.42;
-        context.fillStyle = mood === 'shiver' ? '#3f86ff' : '#ff6f91';
+        const blush = mood === 'shiver' ? '#3f86ff' : '#ff5f87';
+        context.translate(side * 32, 7);
+        context.scale(9, 6);
+        context.fillStyle = addStops(context.createRadialGradient(0, 0, 0, 0, 0, 1), [
+          [0.4, fade(blush, 0.6)],
+          [1, fade(blush, 0)],
+        ]);
         context.beginPath();
-        context.ellipse(side * 32, 7, 7, 4.5, 0, 0, Math.PI * 2);
+        context.arc(0, 0, 1, 0, Math.PI * 2);
         context.fill();
       });
       within(context, () => {
@@ -279,7 +355,10 @@ const drawFace = (context, orb, mood) => {
     });
 
     if (mood === 'shades') {
-      fill(FACE_SHAPES.shades, INK);
+      fill(
+        FACE_SHAPES.shades,
+        addStops(context.createLinearGradient(0, -14, 0, 4), [[0, INK], [1, '#4a3f8c']])
+      );
       fill(FACE_SHAPES.glint, 'rgba(255, 255, 255, 0.35)');
     }
     if (mood === 'hot') fill(FACE_SHAPES.sweat, '#3f9dff');

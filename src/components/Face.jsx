@@ -48,8 +48,22 @@ const Face = ({ mood, isResting }) => {
       viewBox="-50 -27 100 54"
       aria-hidden="true"
     >
-      <ellipse className="cheek" cx="-32" cy="7" rx="7" ry="4.5" />
-      <ellipse className="cheek" cx="32" cy="7" rx="7" ry="4.5" />
+      <defs>
+        <radialGradient id="blush-warm">
+          <stop offset="0.4" stopColor="#ff5f87" stopOpacity="0.6" />
+          <stop offset="1" stopColor="#ff5f87" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="blush-cold">
+          <stop offset="0.4" stopColor="#3f86ff" stopOpacity="0.6" />
+          <stop offset="1" stopColor="#3f86ff" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="shades-shine" x2="0" y2="1">
+          <stop offset="0" stopColor="#0f0d20" />
+          <stop offset="1" stopColor="#4a3f8c" />
+        </linearGradient>
+      </defs>
+      <ellipse className="cheek" cx="-32" cy="7" rx="9" ry="6" />
+      <ellipse className="cheek" cx="32" cy="7" rx="9" ry="6" />
       <Eye x={-20} eyes={eyes} />
       <Eye x={20} eyes={eyes} />
       <g transform="translate(0 7)">
@@ -60,7 +74,7 @@ const Face = ({ mood, isResting }) => {
         </g>
       </g>
       <g className="shades">
-        <path d={FACE_SHAPES.shades} />
+        <path d={FACE_SHAPES.shades} fill="url(#shades-shine)" />
         <path className="glint" d={FACE_SHAPES.glint} />
       </g>
       <path className="sweat" d={FACE_SHAPES.sweat} />

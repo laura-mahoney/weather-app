@@ -1,8 +1,14 @@
 // SVG paths shared by the page and the share card.
-export const CLOUD_SHAPES = {
-  shade: 'M42 116a38 38 0 0 1-6-75.5A50 50 0 0 1 127 27a40 40 0 0 1 41 27 31.5 31.5 0 0 1-3 62z',
-  top: 'M44 104a33 33 0 0 1-4-65.5A46 46 0 0 1 124 28a36 36 0 0 1 38 28 24.5 24.5 0 0 1 0 48z',
-};
+export const CLOUD_OUTLINE =
+  'M42 116a38 38 0 0 1-6-75.5A50 50 0 0 1 127 27a40 40 0 0 1 41 27 31.5 31.5 0 0 1-3 62z';
+
+// The round parts of a cloud, back to front: x, y, radius.
+export const CLOUD_PUFFS = [
+  [168, 85, 32],
+  [127, 66, 42],
+  [82, 50, 50],
+  [38, 78, 39],
+];
 
 export const FACE_SHAPES = {
   closedEye: 'M-7 -1Q0 6 7 -1',
@@ -16,12 +22,12 @@ export const FACE_SHAPES = {
   snooze: 'M34 -10H39L34 -4H39',
 };
 
-// Position across and down the disc, then size, all as fractions.
+// Position across and down the disc, then radius, all as fractions of its width.
 export const CRATERS = [
-  [0.17, 0.33, 0.06],
-  [0.26, 0.17, 0.03],
-  [0.88, 0.42, 0.07],
-  [0.73, 0.86, 0.04],
-  [0.7, 0.1, 0.045],
-  [0.21, 0.78, 0.045],
+  [0.17, 0.33, 0.064],
+  [0.26, 0.17, 0.034],
+  [0.88, 0.42, 0.074],
+  [0.73, 0.86, 0.046],
+  [0.7, 0.1, 0.052],
+  [0.21, 0.78, 0.05],
 ];

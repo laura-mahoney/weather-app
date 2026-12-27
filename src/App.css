@@ -12,8 +12,9 @@
   --text: #fff;
   --panel: rgb(15 13 32 / 55%);
   --cloud: #a99be6;
-  --cloud-shade: #8576cc;
-  --craters: 0.13;
+  --cloud-shade: #6a59bd;
+  --shade: #5b3fd0;
+  --craters: 1;
   --sunlight: 0;
   --ray: #ff9f0a;
   --rays: 0;
@@ -89,7 +90,8 @@
   --text: var(--ink);
   --panel: rgb(15 13 32 / 86%);
   --cloud: #ffffff;
-  --cloud-shade: #d3e4f3;
+  --cloud-shade: #a3c1e0;
+  --shade: var(--ray);
   --craters: 0;
   --sunlight: 0.75;
   --rays: 1;
@@ -151,18 +153,18 @@
 
 :is(.container, .mini)[data-condition^='thunder'] {
   --cloud: #5b4b96;
-  --cloud-shade: #43357a;
+  --cloud-shade: #30245f;
 }
 
 :is(.container, .mini)[data-time='day'][data-condition^='thunder'] {
   --cloud: #7787b4;
-  --cloud-shade: #5f6d9c;
+  --cloud-shade: #465484;
   --sunlight: 0.2;
 }
 
 :is(.container, .mini)[data-time='day'][data-condition='rain'] {
   --cloud: #dbe7f3;
-  --cloud-shade: #a9c0d9;
+  --cloud-shade: #819dbf;
   --sunlight: 0.2;
 }
 
@@ -222,14 +224,35 @@
   }
 }
 
-.cloud-top {
+/* Light comes from the upper left on everything */
+.cloud-body {
   fill: var(--cloud);
-  transition: fill var(--shift) ease;
 }
 
-.cloud-shade {
-  fill: var(--cloud-shade);
-  transition: fill var(--shift) ease;
+.cloud-lit {
+  stop-color: color-mix(in srgb, var(--cloud) 55%, #fff);
+}
+
+.cloud-mid {
+  stop-color: var(--cloud);
+}
+
+.cloud-edge {
+  stop-color: color-mix(in srgb, var(--cloud) 50%, var(--cloud-shade));
+}
+
+.cloud-dark {
+  stop-color: var(--cloud-shade);
+}
+
+.cloud-body,
+.cloud-lit,
+.cloud-mid,
+.cloud-edge,
+.cloud-dark {
+  transition:
+    fill var(--shift) ease,
+    stop-color var(--shift) ease;
 }
 
 .far-cloud {
@@ -238,6 +261,8 @@
   left: 0;
   width: 300px;
   opacity: 0;
+  /* Out of focus, so they sit far behind */
+  filter: blur(3px);
   animation: cloud-cross 95s linear -28s infinite;
   transition: opacity var(--shift) ease;
 }
@@ -261,7 +286,11 @@
 }
 
 .container[data-time='day']:not([data-condition='clear']) .far-cloud {
-  opacity: 0.5;
+  opacity: 0.45;
+}
+
+.container[data-time='day'][data-condition^='thunder'] .far-cloud {
+  opacity: 0.28;
 }
 
 .container[data-condition='partly-cloudy'] .far-cloud:nth-of-type(3) {
@@ -1173,7 +1202,7 @@
   position: absolute;
   inset: -12%;
   fill: none;
-  stroke: var(--ray);
+  stroke: url('#ray-round');
   stroke-width: 2.8;
   stroke-linecap: round;
   opacity: var(--rays);
@@ -1181,8 +1210,25 @@
   transform: scale(calc(0.8 + 0.2 * var(--rays)));
   transition:
     transform var(--shift) cubic-bezier(0.3, 0, 0.2, 1),
-    opacity var(--shift) ease,
-    stroke var(--shift) ease;
+    opacity var(--shift) ease;
+}
+
+.ray-lit {
+  stop-color: color-mix(in srgb, var(--ray) 50%, #fff);
+}
+
+.ray-mid {
+  stop-color: var(--ray);
+}
+
+.ray-dark {
+  stop-color: color-mix(in srgb, var(--ray) 78%, #5a1030);
+}
+
+.ray-lit,
+.ray-mid,
+.ray-dark {
+  transition: stop-color var(--shift) ease;
 }
 
 .rays g {
@@ -1222,28 +1268,55 @@
 }
 
 /* Craters by night, a sunlit edge by day */
+/* Turns the flat circle into a ball: a shaded far side, then a highlight and
+   a little light bouncing back along the lower edge */
+.disc-shade,
+.mini-disc::before {
+  position: absolute;
+  inset: 0;
+  background: var(--shade);
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(circle at 34% 28%, transparent 34%, rgb(0 0 0 / 22%) 56%, rgb(0 0 0 / 72%) 80%);
+  mask: radial-gradient(circle at 34% 28%, transparent 34%, rgb(0 0 0 / 22%) 56%, rgb(0 0 0 / 72%) 80%);
+  transition: background-color var(--shift) ease;
+}
+
 .disc::before,
+.mini-disc::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 20%, rgb(255 255 255 / 70%), rgb(255 255 255 / 22%) 17%, transparent 40%);
+  box-shadow:
+    inset -1cqi -1.2cqi 2.4cqi rgb(255 255 255 / 32%),
+    inset 0.5cqi 0.7cqi 1.6cqi rgb(255 255 255 / 45%);
+}
+
+.mini-disc::before {
+  content: '';
+}
+
+.mini-disc::after {
+  box-shadow: inset -1px -1px 2px rgb(255 255 255 / 30%);
+}
+
+.craters {
+  position: absolute;
+  inset: 0;
+  opacity: var(--craters);
+  transition: opacity var(--shift) ease;
+}
+
+/* Sunlight by day */
 .disc::after {
   content: '';
   position: absolute;
   inset: 0;
-  transition: opacity var(--shift) ease;
-}
-
-.disc::before {
-  opacity: var(--craters);
-  background:
-    radial-gradient(circle at 17% 33%, var(--ink) 6%, transparent 6.4%),
-    radial-gradient(circle at 26% 17%, var(--ink) 3%, transparent 3.4%),
-    radial-gradient(circle at 88% 42%, var(--ink) 7%, transparent 7.4%),
-    radial-gradient(circle at 73% 86%, var(--ink) 4%, transparent 4.4%),
-    radial-gradient(circle at 70% 10%, var(--ink) 4.5%, transparent 4.9%),
-    radial-gradient(circle at 21% 78%, var(--ink) 4.5%, transparent 4.9%);
-}
-
-.disc::after {
   opacity: var(--sunlight);
   background: radial-gradient(circle at 28% 16%, #fff3b0, rgb(255 226 110 / 55%) 24%, transparent 56%);
+  transition: opacity var(--shift) ease;
 }
 
 /* Lightning lights the orb; the scene sets --flash on each strike */
@@ -1372,9 +1445,7 @@
 }
 
 .cheek {
-  fill: #ff6f91;
-  opacity: 0.42;
-  transition: fill 1s ease;
+  fill: url('#blush-warm');
 }
 
 .brow {
@@ -1500,7 +1571,7 @@
 
 /* Freezing: blue cheeks and a shiver every few seconds */
 .face[data-mood='shiver'] .cheek {
-  fill: #3f86ff;
+  fill: url('#blush-cold');
 }
 
 .orb[data-mood='shiver'] {
@@ -1575,6 +1646,8 @@
 .cloud {
   position: absolute;
   opacity: 0;
+  /* Falls on the orb behind */
+  filter: drop-shadow(-0.6cqi 2.4cqi 2.2cqi color-mix(in srgb, var(--shade) 45%, rgb(15 13 32 / 55%)));
   transition:
     opacity var(--shift) ease,
     translate var(--shift) cubic-bezier(0.2, 0, 0.1, 1);
@@ -1755,18 +1828,26 @@
 @media (prefers-reduced-motion: reduce) {
   .container,
   .disc,
-  .disc::before,
   .disc::after,
   .rays,
   .cloud,
   .far-cloud,
   .sky-depth,
   .sky-wisps,
-  .cloud-top,
-  .cloud-shade,
+  .cloud-body,
+  .cloud-lit,
+  .cloud-mid,
+  .cloud-edge,
+  .cloud-dark,
+  .ray-lit,
+  .ray-mid,
+  .ray-dark,
+  .disc-shade,
+  .craters,
   .hours-thumb,
   .mini,
   .mini-disc,
+  .mini-disc::before,
   .mini-cloud,
   .mini-weather path,
   .submit {
