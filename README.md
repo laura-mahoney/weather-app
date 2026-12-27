@@ -1,5 +1,7 @@
 # Weather Wizard
 
+![Weather Wizard showing a sunny Rio de Janeiro: a big smiling sun reads 92°F with a few clouds, beside saved places, a search box and a slider for the next 12 hours.](docs/screenshot.jpg)
+
 Search for a place, see the weather, drag through the next 12 hours, and ask the Wizard about your plans.
 
 See [FEATURES.md](FEATURES.md) for what's been added and what could come next.
