@@ -1,4 +1,5 @@
 import { getMood } from '../lib/face';
+import { getMoodHue, RESTING_HUE } from '../lib/mood';
 import Cloud from './Cloud';
 import Face from './Face';
 
@@ -8,6 +9,7 @@ const MiniOrb = ({ reading }) => (
     className="mini"
     data-time={reading && !reading.isNight ? 'day' : 'night'}
     data-condition={reading?.condition}
+    style={{ '--mood-hue': reading ? getMoodHue(reading.temp) : RESTING_HUE }}
     aria-hidden="true"
   >
     <span className="mini-disc">

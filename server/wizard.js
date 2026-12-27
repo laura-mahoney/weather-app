@@ -8,7 +8,7 @@ const SYSTEM = `You are the Weather Wizard, the voice of a weather website. Peop
 
 Answer from the forecast in the message, and only that. Readings are three hours apart, so be honest about timing between them. If the question is about a time or place the forecast does not cover, say so. If it has nothing to do with weather or plans, steer back to the weather in one friendly sentence.
 
-Lead with the advice, then the reason from the forecast. Use one to three short sentences of plain text, with no markdown. Be warm, with a light touch of wizard; useful comes first. For dangerous weather, drop the act and tell people to check official local alerts.`;
+Lead with the advice, then the reason from the forecast. Use one to three short sentences of plain text, with no markdown. Give temperatures in the forecast's unit. Be warm, with a light touch of wizard; useful comes first. For dangerous weather, drop the act and tell people to check official local alerts.`;
 
 const formatTime = (time, timezone) =>
   new Date((time + timezone) * 1000).toLocaleString('en-US', {
@@ -20,10 +20,13 @@ const formatTime = (time, timezone) =>
     minute: '2-digit',
   });
 
-const describe = (reading, timezone) =>
+// Readings are kept in °F.
+const toDegrees = (temp, unit) => Math.round(unit === 'C' ? ((temp - 32) * 5) / 9 : temp);
+
+const describe = (reading, timezone, unit) =>
   [
-    `${formatTime(reading.time, timezone)}: ${Math.round(reading.temp)}°F`,
-    `feels like ${Math.round(reading.feelsLike)}°F`,
+    `${formatTime(reading.time, timezone)}: ${toDegrees(reading.temp, unit)}°${unit}`,
+    `feels like ${toDegrees(reading.feelsLike, unit)}°${unit}`,
     reading.description,
     `wind ${Math.round(reading.wind)} mph`,
     reading.rainChance === null ? null : `${reading.rainChance}% chance of rain or snow`,
@@ -31,19 +34,19 @@ const describe = (reading, timezone) =>
     .filter(Boolean)
     .join(', ');
 
-const sampleAnswer = ({ readings }) => {
+const sampleAnswer = ({ readings }, unit) => {
   const hours = readings.slice(0, 5);
-  const temps = hours.map(({ temp }) => Math.round(temp));
+  const temps = hours.map(({ temp }) => toDegrees(temp, unit));
   const rain = Math.max(...hours.map(({ rainChance }) => rainChance ?? 0));
-  return `The next 12 hours run from ${Math.min(...temps)}° to ${Math.max(...temps)}°, with ${rain ? `up to a ${rain}% chance of rain` : 'no rain expected'}. Once the Wizard is connected, you'll get an answer to your own question here.`;
+  return `The next 12 hours run from ${Math.min(...temps)}° to ${Math.max(...temps)}°${unit}, with ${rain ? `up to a ${rain}% chance of rain` : 'no rain expected'}. Once the Wizard is connected, you'll get an answer to your own question here.`;
 };
 
-export const askWizard = async ({ question, place, forecast }) => {
+export const askWizard = async ({ question, unit, place, forecast }) => {
   const apiKey = env('ANTHROPIC_API_KEY');
-  if (!apiKey) return { answer: sampleAnswer(forecast), isSample: true };
+  if (!apiKey) return { answer: sampleAnswer(forecast, unit), isSample: true };
 
   const [now, ...later] = forecast.readings;
-  const lines = later.map((reading) => describe(reading, forecast.timezone)).join('\n');
+  const lines = later.map((reading) => describe(reading, forecast.timezone, unit)).join('\n');
   const client = new Anthropic({ apiKey, timeout: 45_000, maxRetries: 1 });
 
   try {
@@ -58,7 +61,7 @@ export const askWizard = async ({ question, place, forecast }) => {
       messages: [
         {
           role: 'user',
-          content: `<forecast place=${JSON.stringify(place)}>\nNow, ${describe(now, forecast.timezone)}\n${lines}\n</forecast>\n\n<question>\n${question}\n</question>`,
+          content: `<forecast place=${JSON.stringify(place)}>\nNow, ${describe(now, forecast.timezone, unit)}\n${lines}\n</forecast>\n\n<question>\n${question}\n</question>`,
         },
       ],
     });

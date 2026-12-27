@@ -1,6 +1,6 @@
 # Weather Wizard
 
-![Weather Wizard showing a sunny Rio de Janeiro: a big smiling sun reads 92°F with a few clouds, beside saved places, a search box and a slider for the next 12 hours.](docs/screenshot.jpg)
+![Weather Wizard showing a sunny Rio de Janeiro: a smiling sun shaped like a mood ring, swirling red, gold and green in a silver setting, reads 92°F. Beside it are saved places, a search box and a slider for the next 12 hours.](docs/screenshot.jpg)
 
 Search for a place, see the weather, drag through the next 12 hours, and ask the Wizard about your plans.
 
@@ -32,7 +32,7 @@ While `npm run dev` is running, open http://localhost:5173/?demo to switch betwe
 
 ## Where things are
 
-- `src/`: the page. Mood ring colors are in `src/lib/mood.js`; sky and orb colors for each kind of weather are at the top of `src/App.css`; rain, snow, stars and lightning are in `src/lib/scene.js`.
+- `src/`: the page. Mood ring colors are in `src/lib/mood.js`, and the swirling stone is in `src/lib/stone.js`; sky and orb colors for each kind of weather are at the top of `src/App.css`; rain, snow, stars and lightning are in `src/lib/scene.js`.
 - Share cards are drawn in the browser by `src/lib/shareCard.js`. The Wizard's lines for them are in `src/lib/wizardLines.js`.
 - Saved places are kept in the visitor's browser (`src/lib/savedPlaces.js`), up to eight, and refresh every ten minutes while the page is open.
 - The orb's expressions, and which weather brings them out, are in `src/lib/face.js`.

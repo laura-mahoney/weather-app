@@ -55,7 +55,7 @@ const routes = {
     getCurrent(...readCoordinates(params.get('lat'), params.get('lon'))),
 
   'POST /api/wizard': async (req) => {
-    const { question, place, latitude, longitude } = await readJson(req);
+    const { question, unit, place, latitude, longitude } = await readJson(req);
     const coordinates = readCoordinates(latitude, longitude);
     if (typeof question !== 'string' || !question.trim()) throw new UserError(400, 'Ask the Wizard something first.');
     if (question.length > MAX_QUESTION) throw new UserError(400, `Keep it under ${MAX_QUESTION} characters.`);
@@ -63,6 +63,7 @@ const routes = {
     const forecast = await getForecast(...coordinates);
     return askWizard({
       question: question.trim(),
+      unit: unit === 'C' ? 'C' : 'F',
       place: String(place || forecast.name).slice(0, 100),
       forecast,
     });

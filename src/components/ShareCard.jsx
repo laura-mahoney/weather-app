@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getMood } from '../lib/face';
 import { drawShareCard, FORMATS, readPalette } from '../lib/shareCard';
+import { toDegrees } from '../lib/units';
 import { WIZARD_LINES } from '../lib/wizardLines';
 
 const TYPE = 'image/png';
@@ -86,7 +87,7 @@ const ShareDialog = ({ card, onClose }) => {
           ref={canvasRef}
           className="share-preview"
           role="img"
-          aria-label={`Card preview: ${card.name}, ${Math.round(card.reading.temp)} degrees, ${card.reading.description}`}
+          aria-label={`Card preview: ${card.name}, ${toDegrees(card.reading.temp, card.unit)} degrees, ${card.reading.description}`}
         />
         <div className="share-options">
           <h2 id="share-title">Share this weather</h2>
@@ -137,12 +138,12 @@ const ShareDialog = ({ card, onClose }) => {
   );
 };
 
-const ShareCard = ({ name, reading, timezone }) => {
+const ShareCard = ({ name, reading, timezone, unit }) => {
   // What the page showed when the window was opened.
   const [card, setCard] = useState(null);
 
   const open = (e) =>
-    setCard({ name, reading, timezone, palette: readPalette(e.currentTarget.closest('.container')) });
+    setCard({ name, reading, timezone, unit, palette: readPalette(e.currentTarget.closest('.container')) });
 
   return (
     <>

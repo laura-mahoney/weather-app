@@ -8,6 +8,8 @@ What we've added and when, and what we could add next. Times are US Eastern.
 
 | Time | Feature | What it does |
 | --- | --- | --- |
+| 1:26 PM | °F / °C switch | Shows every temperature in Fahrenheit or Celsius, including share cards and the Wizard's answers, and remembers your choice |
+| 12:58 PM | Mood ring stone | The sun and moon are now a swirling mood ring in a silver setting that warms where you touch it, with a 3D slider in mood colors; also on saved places and share cards |
 | 12:45 PM | Light and shadow | A rounded sun and moon, puffy clouds that cast shadows, dented craters and shaped rays; also on mini orbs and share cards |
 | 12:06 PM | Textured daytime sky | Deeper blue overhead, paler near the horizon, with thin drifting wisps; also on share cards |
 | 11:57 AM | Share cards | Turns the orb into a tall or square picture with a line from the Wizard, to share, save or copy |

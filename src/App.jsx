@@ -9,6 +9,8 @@ import HourSlider from './components/HourSlider';
 import SavedPlaces from './components/SavedPlaces';
 import ShareCard from './components/ShareCard';
 import SunRays from './components/SunRays';
+import Stone from './components/Stone';
+import UnitToggle from './components/UnitToggle';
 import WeatherForm from './components/WeatherForm';
 import WeatherScene from './components/WeatherScene';
 import useSavedPlaces from './hooks/useSavedPlaces';
@@ -17,6 +19,7 @@ import { getMood } from './lib/face';
 import { loadLastPlace } from './lib/lastPlace';
 import { getMoodHue, RESTING_HUE } from './lib/mood';
 import { isSamePlace, placeKey, placeTitle } from './lib/savedPlaces';
+import { loadUnit, saveUnit, toDegrees } from './lib/units';
 
 // Development only: open /?demo to try every weather state.
 const IS_DEMO = import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo');
@@ -29,6 +32,8 @@ function App() {
   const [form, setForm] = useState({ version: 0, place: lastPlace });
   // The hour being previewed, tied to one lookup so a new one starts at "now".
   const [preview, setPreview] = useState({ lookup: 0, hour: 0 });
+
+  const [unit, setUnit] = useState(loadUnit);
 
   const [demo, setDemo] = useState(null);
   const orbRef = useRef(null);
@@ -71,6 +76,11 @@ function App() {
     getWeather(place);
   };
 
+  const changeUnit = (next) => {
+    setUnit(next);
+    saveUnit(next);
+  };
+
   const isPreviewing = preview.lookup === lookups;
   const hour = isPreviewing ? preview.hour : 0;
   const reading = weather && { ...weather.readings[hour], ...demo };
@@ -105,6 +115,7 @@ function App() {
           places={places}
           readings={placeReadings}
           current={current}
+          unit={unit}
           onSelect={selectSaved}
           onChange={savePlaces}
         />
@@ -112,7 +123,7 @@ function App() {
         <div aria-live='polite'>
           {error && <p className='request-error'>{error}</p>}
         </div>
-        {weather && <AskWizard key={lookups} place={weather.place} name={weather.name} onStatus={(status) => setWizard({ lookup: lookups, status })} />}
+        {weather && <AskWizard key={lookups} place={weather.place} name={weather.name} unit={unit} onStatus={(status) => setWizard({ lookup: lookups, status })} />}
       </div>
       <div className='stage'>
         <div className='orb' ref={orbRef} data-mood={mood}>
@@ -120,14 +131,18 @@ function App() {
             className={weather ? 'glow has-mood' : 'glow'}
             style={{ '--mood-hue': moodHue }}
             aria-hidden='true'
-          />
+          >
+            <div className='aura' />
+          </div>
           <SunRays />
           <Cloud className='cloud cloud-back' />
           <div className={weather ? 'disc' : 'disc is-crescent'} aria-hidden='true'>
+            <Stone hue={moodHue} isPreviewing={isPreviewing} />
             <div className='disc-shade' />
             <Craters />
             <div className='flash' />
           </div>
+          <div className={weather ? 'setting' : 'setting is-empty'} aria-hidden='true' />
           <Cloud className='cloud cloud-left' />
           <Cloud className='cloud cloud-right' />
           <Face mood={mood} isResting={!weather} />
@@ -136,23 +151,25 @@ function App() {
               <section className='results-container'>
                 <h2>{savedCurrent ? placeTitle(savedCurrent) : weather.name || 'Weather Information'}</h2>
                 <p className='temperature'>
-                  {Math.round(reading.temp)}<span>°F</span>
+                  {toDegrees(reading.temp, unit)}<span>°{unit}</span>
                 </p>
                 <p className='conditions'>{reading.description}</p>
-                <p className='feels-like'>Feels like {Math.round(reading.feelsLike)}°</p>
+                <p className='feels-like'>Feels like {toDegrees(reading.feelsLike, unit)}°</p>
               </section>
             )}
           </div>
         </div>
+        {weather && <UnitToggle unit={unit} onChange={changeUnit} />}
         {weather && (
           <HourSlider
             readings={weather.readings}
             timezone={weather.timezone}
             selected={hour}
+            unit={unit}
             onSelect={(next) => setPreview({ lookup: lookups, hour: next })}
           />
         )}
-        {weather && <ShareCard name={weather.name || 'My weather'} reading={reading} timezone={weather.timezone} />}
+        {weather && <ShareCard name={weather.name || 'My weather'} reading={reading} timezone={weather.timezone} unit={unit} />}
       </div>
       {IS_DEMO && <DemoPanel demo={demo} onChange={setDemo} />}
     </main>

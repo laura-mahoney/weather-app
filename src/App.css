@@ -433,8 +433,15 @@
   position: relative;
   width: 46px;
   height: 46px;
-  background: var(--disc);
+  background:
+    radial-gradient(circle at 82% 66%, hsl(calc(var(--mood-hue) - 38) 95% 70%), transparent 52%),
+    radial-gradient(circle at 16% 72%, hsl(calc(var(--mood-hue) + 42) 95% 74%), transparent 50%),
+    radial-gradient(circle at 62% 14%, hsl(var(--mood-hue) 95% 72%), transparent 58%),
+    var(--disc);
   border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px #eceef8,
+    0 0 0 2.5px #7f839e;
   transition: background-color var(--shift) ease;
 }
 
@@ -838,6 +845,62 @@
   gap: clamp(28px, 5vh, 48px);
 }
 
+.units {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  margin: 0 0 calc(clamp(28px, 5vh, 48px) * -0.5);
+  padding: 2px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+}
+
+.units legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.units label {
+  position: relative;
+  cursor: pointer;
+}
+
+.units input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.units span {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  height: 36px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.units input:checked + span {
+  color: #fff;
+  background: var(--ink);
+}
+
+[data-time='night'] .units input:checked + span {
+  color: var(--ink);
+  background: #fff;
+}
+
+.units input:focus-visible + span {
+  outline: 3px solid var(--text);
+  outline-offset: 4px;
+}
+
 /* Next 12 hours: an invisible range input covers the strip, so any part of it
    can be tapped or dragged. The track and thumb below are the visible half. */
 .hours {
@@ -861,20 +924,38 @@
 
 .hours-track {
   position: relative;
-  height: 6px;
-  margin: 9px calc(50% / var(--count)) 19px;
-  background: color-mix(in srgb, currentColor 35%, transparent);
-  border-radius: 3px;
+  height: 16px;
+  margin: 8px calc(50% / var(--count)) 18px;
+  border-radius: 8px;
+  /* Shaded like a glass tube, lit from above */
+  box-shadow:
+    inset 0 -5px 6px rgb(15 13 32 / 34%),
+    inset 0 2px 3px rgb(255 255 255 / 45%),
+    0 4px 8px rgb(15 13 32 / 28%);
 }
 
+.hours-track::before {
+  content: '';
+  position: absolute;
+  inset: 3px 7px auto;
+  height: 4px;
+  background: linear-gradient(rgb(255 255 255 / 75%), rgb(255 255 255 / 15%));
+  border-radius: 2px;
+}
+
+/* A polished ball in the same silver as the ring */
 .hours-thumb {
   position: absolute;
   top: 50%;
   left: calc(100% * var(--selected) / (var(--count) - 1));
-  width: 24px;
-  height: 24px;
-  margin: -12px 0 0 -12px;
-  background: currentColor;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  background: radial-gradient(circle at 34% 26%, #fff 10%, #e3e5f2 30%, #a3a7c0 58%, #5d6180 84%, #7d819e);
+  box-shadow:
+    inset -1px -2px 3px rgb(255 255 255 / 35%),
+    0 5px 9px rgb(15 13 32 / 45%),
+    0 1px 2px rgb(15 13 32 / 40%);
   border-radius: 50%;
   transition: left 150ms ease;
 }
@@ -1149,6 +1230,23 @@
   transition-duration: 500ms;
 }
 
+/* The mood colors the air around the ring too */
+.aura {
+  position: absolute;
+  inset: -55%;
+  background: radial-gradient(
+    closest-side,
+    hsl(var(--mood-hue) 100% 62% / 55%) 42%,
+    hsl(calc(var(--mood-hue) + 30) 100% 66% / 24%) 68%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+[data-time='day'] .aura {
+  opacity: 0.5;
+}
+
 .glow::before,
 .glow::after {
   content: '';
@@ -1267,7 +1365,39 @@
   --bite-y: 36%;
 }
 
-/* Craters by night, a sunlit edge by day */
+/* The liquid color inside, drawn by src/lib/stone.js */
+.stone {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The polished silver that holds the stone */
+.setting {
+  position: absolute;
+  inset: -2.4cqi;
+  background:
+    radial-gradient(closest-side, rgb(15 13 32 / 50%) 95%, transparent 96.5%, transparent 98.6%, rgb(15 13 32 / 35%)),
+    conic-gradient(
+      from 20deg,
+      #f7f8ff, #9b9fb8 9%, #e9ebf7 17%, #70748f 30%, #c9cce0 40%, #fff 47%,
+      #878ba6 57%, #dfe1f0 66%, #7b7f9a 77%, #fff 88%, #b6b9cf 95%, #f7f8ff
+    );
+  border-radius: 50%;
+  mask: radial-gradient(closest-side, transparent calc(100% - 3cqi), #000 calc(100% - 2.8cqi));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3cqi), #000 calc(100% - 2.8cqi));
+  pointer-events: none;
+  transition:
+    opacity 1.6s ease 0.8s,
+    transform 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s;
+}
+
+.setting.is-empty {
+  opacity: 0;
+  transform: scale(1.12);
+}
+
 /* Turns the flat circle into a ball: a shaded far side, then a highlight and
    a little light bouncing back along the lower edge */
 .disc-shade,
@@ -1276,6 +1406,7 @@
   inset: 0;
   background: var(--shade);
   border-radius: 50%;
+  opacity: 0.6;
   -webkit-mask: radial-gradient(circle at 34% 28%, transparent 34%, rgb(0 0 0 / 22%) 56%, rgb(0 0 0 / 72%) 80%);
   mask: radial-gradient(circle at 34% 28%, transparent 34%, rgb(0 0 0 / 22%) 56%, rgb(0 0 0 / 72%) 80%);
   transition: background-color var(--shift) ease;
@@ -1288,7 +1419,9 @@
   z-index: 1;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 20%, rgb(255 255 255 / 70%), rgb(255 255 255 / 22%) 17%, transparent 40%);
+  background:
+    radial-gradient(ellipse 15% 6.5% at 27% 13.5%, rgb(255 255 255 / 85%) 30%, transparent),
+    radial-gradient(circle at 30% 18%, rgb(255 255 255 / 55%), rgb(255 255 255 / 16%) 17%, transparent 38%);
   box-shadow:
     inset -1cqi -1.2cqi 2.4cqi rgb(255 255 255 / 32%),
     inset 0.5cqi 0.7cqi 1.6cqi rgb(255 255 255 / 45%);
@@ -1305,7 +1438,7 @@
 .craters {
   position: absolute;
   inset: 0;
-  opacity: var(--craters);
+  opacity: calc(var(--craters) * 0.6);
   transition: opacity var(--shift) ease;
 }
 
@@ -1314,7 +1447,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  opacity: var(--sunlight);
+  opacity: calc(var(--sunlight) * 0.35);
   background: radial-gradient(circle at 28% 16%, #fff3b0, rgb(255 226 110 / 55%) 24%, transparent 56%);
   transition: opacity var(--shift) ease;
 }
@@ -1844,6 +1977,7 @@
   .ray-dark,
   .disc-shade,
   .craters,
+  .setting,
   .hours-thumb,
   .mini,
   .mini-disc,

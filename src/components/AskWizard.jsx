@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../lib/api';
 
-const AskWizard = ({ place, name, onStatus }) => {
+const AskWizard = ({ place, name, unit, onStatus }) => {
   const [question, setQuestion] = useState('');
   const [reply, setReply] = useState(null);
   const [error, setError] = useState(null);
@@ -23,6 +23,7 @@ const AskWizard = ({ place, name, onStatus }) => {
         await api('wizard', {
           body: {
             question,
+            unit,
             place: place.label || name,
             latitude: place.latitude,
             longitude: place.longitude,

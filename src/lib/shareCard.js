@@ -2,6 +2,8 @@
 // fractions of its width, matching the page's styles.
 import { FACES, getMood } from './face';
 import { getMoodHue } from './mood';
+import { toDegrees } from './units';
+import { drawStill } from './stone';
 import { CLOUD_OUTLINE, CLOUD_PUFFS, CRATERS, FACE_SHAPES } from './shapes';
 
 export const FORMATS = {
@@ -194,7 +196,7 @@ const drawRays = (context, orb, palette) => {
   });
 };
 
-const drawDisc = (context, orb, palette) => {
+const drawDisc = (context, orb, palette, hue) => {
   const size = orb.r * 2;
   within(context, () => {
     context.beginPath();
@@ -203,8 +205,11 @@ const drawDisc = (context, orb, palette) => {
     context.translate(orb.x - orb.r, orb.y - orb.r);
     context.fillStyle = palette.disc;
     context.fillRect(0, 0, size, size);
+    const stone = drawStill(hue, [1, 3, 5].map((i) => parseInt(palette.disc.slice(i, i + 2), 16)));
+    if (stone) context.drawImage(stone, 0, 0, size, size);
 
     // Round it: the far side falls into shade.
+    context.globalAlpha = 0.6;
     const fill = (x, y, reach, stops) => {
       context.fillStyle = addStops(
         context.createRadialGradient(x * size, y * size, 0, x * size, y * size, reach * size),
@@ -218,7 +223,7 @@ const drawDisc = (context, orb, palette) => {
       [0.8, fade(palette.shade, 0.72)],
     ]);
 
-    context.globalAlpha = palette.craters;
+    context.globalAlpha = palette.craters * 0.6;
     CRATERS.forEach(([x, y, r]) => {
       const edge = [(x - r * 0.7) * size, (y - r * 0.7) * size, (x + r * 0.7) * size, (y + r * 0.7) * size];
       context.fillStyle = addStops(context.createLinearGradient(...edge), [
@@ -234,7 +239,7 @@ const drawDisc = (context, orb, palette) => {
       context.stroke();
     });
 
-    context.globalAlpha = palette.sunlight;
+    context.globalAlpha = palette.sunlight * 0.35;
     const sun = context.createRadialGradient(0.28 * size, 0.16 * size, 0, 0.28 * size, 0.16 * size, 0.62 * size);
     sun.addColorStop(0, '#fff3b0');
     sun.addColorStop(0.43, 'rgba(255, 226, 110, 0.55)');
@@ -244,15 +249,46 @@ const drawDisc = (context, orb, palette) => {
 
     context.globalAlpha = 1;
     fill(0.3, 0.2, 1.06, [
-      [0, 'rgba(255, 255, 255, 0.7)'],
-      [0.17, 'rgba(255, 255, 255, 0.22)'],
-      [0.4, 'rgba(255, 255, 255, 0)'],
+      [0, 'rgba(255, 255, 255, 0.55)'],
+      [0.17, 'rgba(255, 255, 255, 0.16)'],
+      [0.38, 'rgba(255, 255, 255, 0)'],
     ]);
+    within(context, () => {
+      context.translate(0.27 * size, 0.135 * size);
+      context.scale(0.15 * size, 0.065 * size);
+      context.fillStyle = addStops(context.createRadialGradient(0, 0, 0, 0, 0, 1), [
+        [0.3, 'rgba(255, 255, 255, 0.85)'],
+        [1, 'rgba(255, 255, 255, 0)'],
+      ]);
+      dot(context, 0, 0, 1);
+    });
     // Light bouncing back along the lower edge.
     fill(0.47, 0.465, 0.55, [
       [0.92, 'rgba(255, 255, 255, 0)'],
       [1, 'rgba(255, 255, 255, 0.4)'],
     ]);
+  });
+};
+
+// The silver around the stone; stops match the page's .setting.
+const METAL = [
+  [0, '#f7f8ff'], [0.09, '#9b9fb8'], [0.17, '#e9ebf7'], [0.3, '#70748f'], [0.4, '#c9cce0'], [0.47, '#ffffff'],
+  [0.57, '#878ba6'], [0.66, '#dfe1f0'], [0.77, '#7b7f9a'], [0.88, '#ffffff'], [0.95, '#b6b9cf'], [1, '#f7f8ff'],
+];
+const drawSetting = (context, orb) => {
+  const width = orb.r * 0.056;
+  within(context, () => {
+    const ring = (r, thickness, style) => {
+      context.beginPath();
+      context.arc(orb.x, orb.y, r, 0, Math.PI * 2);
+      context.lineWidth = thickness;
+      context.strokeStyle = style;
+      context.stroke();
+    };
+    const start = ((20 - 90) * Math.PI) / 180;
+    ring(orb.r * 1.02, width, addStops(context.createConicGradient(start, orb.x, orb.y), METAL));
+    ring(orb.r * 1.02 - width / 2, orb.r * 0.007, fade(INK, 0.45));
+    ring(orb.r * 1.02 + width / 2, orb.r * 0.005, fade(INK, 0.3));
   });
 };
 
@@ -374,7 +410,7 @@ const drawFace = (context, orb, mood) => {
   });
 };
 
-const drawReading = (context, orb, { name, reading }) => {
+const drawReading = (context, orb, { name, reading, unit }) => {
   const size = orb.r * 2;
   const at = (fraction) => orb.y - orb.r + fraction * size;
   within(context, () => {
@@ -384,16 +420,16 @@ const drawReading = (context, orb, { name, reading }) => {
     drawFitted(context, name, orb.x, at(0.145), size * 0.054, 700, size * 0.56);
     const condition = reading.description.charAt(0).toUpperCase() + reading.description.slice(1);
     drawFitted(context, condition, orb.x, at(0.53), size * 0.048, 600, size * 0.8);
-    drawFitted(context, `Feels like ${Math.round(reading.feelsLike)}°`, orb.x, at(0.595), size * 0.035, 400, size * 0.8);
+    drawFitted(context, `Feels like ${toDegrees(reading.feelsLike, unit)}°`, orb.x, at(0.595), size * 0.035, 400, size * 0.8);
 
-    const temp = String(Math.round(reading.temp));
+    const temp = String(toDegrees(reading.temp, unit));
     setFont(context, size * 0.32, 800, -0.05);
     context.textBaseline = 'alphabetic';
     const { width } = context.measureText(temp);
     context.fillText(temp, orb.x, at(0.455));
     context.textAlign = 'left';
     setFont(context, size * 0.08, 700);
-    context.fillText('°F', orb.x + width / 2 + size * 0.012, at(0.283));
+    context.fillText(`°${unit}`, orb.x + width / 2 + size * 0.012, at(0.283));
   });
 };
 
@@ -434,7 +470,7 @@ const formatTime = ({ time }, timezone) =>
     timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
   });
 
-// card is { name, reading, timezone, palette }.
+// card is { name, reading, timezone, unit, palette }.
 export const drawShareCard = (canvas, card, formatName, line) => {
   const format = FORMATS[formatName];
   const { reading, palette } = card;
@@ -453,7 +489,8 @@ export const drawShareCard = (canvas, card, formatName, line) => {
   drawRays(context, orb, palette);
   const isCloudy = reading.condition !== 'clear';
   if (isCloudy) drawCloud(context, orb, palette, 0.69, 0.01, 0.46);
-  drawDisc(context, orb, palette);
+  drawDisc(context, orb, palette, getMoodHue(reading.temp));
+  drawSetting(context, orb);
   if (isCloudy) drawCloud(context, orb, palette, -0.15, 0.723, 0.46);
   if (isCloudy && reading.condition !== 'partly-cloudy') drawCloud(context, orb, palette, 0.76, 0.701, 0.36);
   drawFace(context, orb, getMood(reading));
