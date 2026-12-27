@@ -13,7 +13,7 @@ function App() {
         <h2>Weather Information</h2>
         <p>Latitude: {coord.lat}</p>
         <p>Longitude: {coord.lon}</p>
-        <p>Temperature: {main.temp} °C</p>
+        <p>Temperature: {main.temp} °F</p>
         <p>Weather: {weatherDetails[0].description}</p>
       </div>
     );
