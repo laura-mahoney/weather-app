@@ -1,5 +1,6 @@
 // Draws the moving weather on a canvas behind the page. Amounts ease toward
 // their targets, so rain gathers and clears instead of switching on and off.
+import { drawGlint } from './shapes';
 
 const DRY = { drops: 0, flakes: 0, storm: false };
 const SCENES = {
@@ -9,6 +10,8 @@ const SCENES = {
   thunder: { ...DRY, storm: true },
   snow: { ...DRY, flakes: 150 },
 };
+// Stars stay faint behind these.
+const TEXT = 'h1 span, .intro, .card';
 const STARS = { clear: 1, 'partly-cloudy': 0.6, resting: 0.8 };
 
 const MAX_PARTICLES = 700;
@@ -60,6 +63,8 @@ export const createScene = (canvas, orb, onStrike) => {
   let nextStrike = Infinity;
   let bolt = null;
   let splashes = [];
+  let textBoxes = [];
+  let nextTextCheck = 0;
 
   const now = { drops: 0, speed: 0, length: 0, width: 0, slant: 0, flakes: 0, stars: 0, day: 0 };
   const makePool = () =>
@@ -69,8 +74,10 @@ export const createScene = (canvas, orb, onStrike) => {
   const drops = makePool();
   const flakes = makePool();
   // Stored as fractions, so they stay spread out when the page resizes.
-  const stars = Array.from({ length: 110 }, () => ({
-    x: Math.random(), y: Math.random(), size: random(0.6, 1.8), phase: random(0, Math.PI * 2), rate: random(0.6, 1.8),
+  const stars = Array.from({ length: 130 }, (_, i) => ({
+    x: Math.random(), y: Math.random(), size: random(0.8, 2.1), phase: random(0, Math.PI * 2), rate: random(0.7, 2.2),
+    // A few bright ones sparkle.
+    glint: i % 9 === 0 ? random(8, 15) : 0,
   }));
 
   const density = () => Math.min(1.6, Math.max(0.4, (width * height) / (1280 * 800)));
@@ -99,11 +106,33 @@ export const createScene = (canvas, orb, onStrike) => {
     }
   };
 
+  // Where the page has words. Checked now and then, since it changes slowly.
+  const findText = () => {
+    if (elapsed < nextTextCheck) return;
+    nextTextCheck = elapsed + 0.5;
+    const page = canvas.getBoundingClientRect();
+    textBoxes = [...canvas.closest('.container').querySelectorAll(TEXT)].map((element) => {
+      const box = element.getBoundingClientRect();
+      return {
+        left: box.left - page.left - 6, right: box.right - page.left + 6,
+        top: box.top - page.top - 4, bottom: box.bottom - page.top + 4,
+      };
+    });
+  };
+
   const drawStars = () => {
     if (now.stars < 0.01) return;
+    findText();
     context.fillStyle = '#fff';
-    stars.forEach(({ x, y, size, phase, rate }) => {
-      context.globalAlpha = now.stars * (0.45 + 0.35 * Math.sin(elapsed * rate + phase));
+    stars.forEach(({ x, y, size, phase, rate, glint }) => {
+      // Mostly steady with quick bright moments, at a different time for each.
+      const wave = 0.5 + 0.3 * Math.sin(elapsed * rate + phase) + 0.2 * Math.sin(elapsed * rate * 2.7 + phase * 3);
+      const shine = wave ** 3;
+      const isBehindText = textBoxes.some(
+        ({ left, right, top, bottom }) => x * width > left && x * width < right && y * height > top && y * height < bottom
+      );
+      context.globalAlpha = now.stars * (0.38 + 0.62 * shine) * (isBehindText ? 0.25 : 1);
+      if (glint && !isBehindText && shine > 0.12) drawGlint(context, x * width, y * height, glint * (0.4 + shine));
       context.beginPath();
       context.arc(x * width, y * height, size, 0, Math.PI * 2);
       context.fill();
@@ -240,8 +269,8 @@ export const createScene = (canvas, orb, onStrike) => {
     context.lineJoin = 'round';
     context.lineCap = 'round';
     [
-      ['#6a1fff', 13, 0.28],
-      ['#8a4bff', 7, 0.6],
+      ['#3b6dff', 13, 0.28],
+      ['#7aa2ff', 7, 0.6],
       ['#fffbe0', 2.8, 1],
     ].forEach(([color, size, alpha]) => {
       context.strokeStyle = color;
@@ -332,6 +361,7 @@ export const createScene = (canvas, orb, onStrike) => {
     const scale = Math.min(2, window.devicePixelRatio || 1);
     width = canvas.clientWidth;
     height = canvas.clientHeight;
+    nextTextCheck = 0;
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);

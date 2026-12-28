@@ -31,3 +31,15 @@ export const CRATERS = [
   [0.7, 0.1, 0.052],
   [0.21, 0.78, 0.05],
 ];
+
+// A four-pointed sparkle on a bright star.
+export const drawGlint = (context, x, y, reach) => {
+  const waist = reach * 0.09;
+  context.beginPath();
+  for (let i = 0; i < 4; i += 1) {
+    const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][i];
+    context.lineTo(x + dx * reach, y + dy * reach);
+    context.lineTo(x + (dx - dy) * waist, y + (dy + dx) * waist);
+  }
+  context.fill();
+};

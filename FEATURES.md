@@ -8,12 +8,16 @@ What we've added and when, and what we could add next. Times are US Eastern.
 
 | Time | Feature | What it does |
 | --- | --- | --- |
+| 9:04 PM | Search as you type | Matching places drop down while you type, by mouse, touch or arrow keys; the plus stays in the row until six places are saved, and what you find with it is saved |
+| 8:56 PM | Glass cards | Three frosted cards hold the places and search, the Wizard, and the next 12 hours, so the title and sun stand alone in the sky |
+| 8:53 PM | Roomier layout | The button sits beside the search box, saved places have simpler rings and stop at six, and stars stay faint behind words |
+| 8:46 PM | Colors that match the sky | Gold, orange and red with a yellow glow on sunny days; blues and purples with a white glow at night, darker in storms. Nights are now dark blue with twinkling stars; also on saved places, the slider and share cards |
 | 1:26 PM | °F / °C switch | Shows every temperature in Fahrenheit or Celsius, including share cards and the Wizard's answers, and remembers your choice |
 | 12:58 PM | Mood ring stone | The sun and moon are now a swirling mood ring in a silver setting that warms where you touch it, with a 3D slider in mood colors; also on saved places and share cards |
 | 12:45 PM | Light and shadow | A rounded sun and moon, puffy clouds that cast shadows, dented craters and shaped rays; also on mini orbs and share cards |
 | 12:06 PM | Textured daytime sky | Deeper blue overhead, paler near the horizon, with thin drifting wisps; also on share cards |
 | 11:57 AM | Share cards | Turns the orb into a tall or square picture with a line from the Wizard, to share, save or copy |
-| 11:52 AM | Saved places | A row of up to eight mini orbs with live weather, nicknames, remove and undo |
+| 11:52 AM | Saved places | A row of up to six mini orbs with live weather, nicknames, remove and undo |
 | 4:25 AM | The Wizard's face | Expressions that react to weather, temperature, lightning and questions; the eyes follow the cursor |
 | 4:16 AM | Animated weather | Scenes for sunny, partly cloudy, rain, thunderstorms, thunderstorms with rain, and drizzle, plus overcast and snow |
 | 4:16 AM | Day and night | The moon becomes a sun and the sky turns from purple to light blue when it's daytime at that place |
@@ -42,7 +46,6 @@ Not built yet.
 - **Playful touches:** poke the orb and it wobbles, or flick the clouds away.
 - **Real moon phases:** tonight's actual moon.
 - **Golden hour:** a golden sky at sunrise and sunset.
-- **Warm sunny glow:** gold and orange on sunny days instead of the mood ring colors.
 
 ### More useful
 

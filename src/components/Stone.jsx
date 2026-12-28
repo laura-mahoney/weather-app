@@ -1,17 +1,19 @@
 import { useEffect, useRef } from 'react';
-import { createStone } from '../lib/stone';
+import { createStone, toLight } from '../lib/stone';
 
 // Soft color needs few pixels; the browser smooths it up to full size.
 const SIZE = 320;
 
 // The moving inside of the mood ring. It warms where it is touched, then cools.
-const Stone = ({ hue, isPreviewing }) => {
+// Each lookup turns it through all of its colors once.
+const Stone = ({ colors, lookups, isPreviewing }) => {
   const canvasRef = useRef(null);
-  const target = useRef({ hue, isPreviewing });
+  const target = useRef(null);
 
   useEffect(() => {
-    target.current = { hue, isPreviewing };
-  }, [hue, isPreviewing]);
+    const { stone, touch, lean } = colors;
+    target.current = { stone: toLight(stone), touch: toLight(touch), lean, lookups, isPreviewing };
+  }, [colors, lookups, isPreviewing]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -21,9 +23,13 @@ const Stone = ({ hue, isPreviewing }) => {
       return undefined;
     }
     const isStill = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const disc = canvas.parentElement;
     const touch = { x: 0, y: 0, isOver: false, heat: 0 };
-    let shown = target.current.hue;
+    const shown = {
+      stone: [...target.current.stone],
+      touch: [...target.current.touch],
+      lean: target.current.lean,
+      turn: target.current.lookups,
+    };
     let time = 20;
     let last = performance.now();
     let frame;
@@ -46,17 +52,26 @@ const Stone = ({ hue, isPreviewing }) => {
       const step = Math.min((now - last) / 1000, 0.1);
       last = now;
       const ease = (rate) => (isStill.matches ? 1 : 1 - Math.exp(-step * rate));
-      shown += (target.current.hue - shown) * ease(target.current.isPreviewing ? 6 : 1.4);
+      const { stone, touch: warm, lean, lookups: turn, isPreviewing: isQuick } = target.current;
+      const rate = isQuick ? 6 : 1.4;
+      // Some colors change ahead of others, so new weather seeps in.
+      stone.forEach((value, i) => {
+        shown.stone[i] += (value - shown.stone[i]) * ease(rate * (1.3 - 0.15 * Math.floor(i / 3)));
+      });
+      warm.forEach((value, i) => {
+        shown.touch[i] += (value - shown.touch[i]) * ease(rate);
+      });
+      shown.lean += (lean - shown.lean) * ease(rate);
+      shown.turn += (turn - shown.turn) * ease(1.4);
       touch.heat += ((touch.isOver ? 1 : 0) - touch.heat) * ease(touch.isOver ? 1.8 : 0.6);
       touch.atX = (touch.atX ?? 0) + (touch.x - (touch.atX ?? 0)) * ease(4);
       touch.atY = (touch.atY ?? 0) + (touch.y - (touch.atY ?? 0)) * ease(4);
       if (!isStill.matches) time += step;
       draw({
-        hue: shown,
-        disc: getComputedStyle(disc).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number),
+        ...shown,
         time,
         heat: touch.heat,
-        touch: [touch.atX, touch.atY],
+        finger: [touch.atX, touch.atY],
       });
       frame = requestAnimationFrame(tick);
     };

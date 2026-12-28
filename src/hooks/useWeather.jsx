@@ -8,22 +8,26 @@ const useWeather = () => {
   const [lookups, setLookups] = useState(0);
   const latestRequest = useRef(0);
 
-  // place is { latitude, longitude, name?, label? }
+  // place is { latitude, longitude, name?, label? }. Returns it with its name,
+  // or null if the weather did not arrive.
   const getWeather = useCallback(async (place) => {
     const request = ++latestRequest.current;
     try {
       const data = await api('weather', {
         params: { lat: place.latitude, lon: place.longitude },
       });
-      if (request !== latestRequest.current) return;
-      setWeather({ ...data, place, name: place.name || data.name });
+      if (request !== latestRequest.current) return null;
+      const name = place.name || data.name;
+      setWeather({ ...data, place, name });
       setLookups((count) => count + 1);
       setError(null);
       saveLastPlace(place);
+      return { ...place, name };
     } catch (err) {
-      if (request !== latestRequest.current) return;
+      if (request !== latestRequest.current) return null;
       setError(err.message);
       setWeather(null);
+      return null;
     }
   }, []);
 

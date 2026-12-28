@@ -39,7 +39,7 @@ const AskWizard = ({ place, name, unit, onStatus }) => {
   };
 
   return (
-    <form className="ask" onSubmit={handleSubmit} noValidate>
+    <form className="card ask" onSubmit={handleSubmit} noValidate>
       <label htmlFor="question">Ask the Wizard about your plans</label>
       <div className="ask-row">
         <input
@@ -47,7 +47,7 @@ const AskWizard = ({ place, name, unit, onStatus }) => {
           type="text"
           maxLength={300}
           autoComplete="off"
-          placeholder="Biking to work at 8, home at 6"
+          placeholder="Biking home at 6"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           aria-invalid={Boolean(error)}

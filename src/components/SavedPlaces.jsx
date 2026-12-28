@@ -9,7 +9,7 @@ const describe = (place, reading, unit) =>
     .join(', ');
 
 // current is the place on the big orb, if any.
-const SavedPlaces = ({ places, readings, current, unit, onSelect, onChange }) => {
+const SavedPlaces = ({ places, readings, current, unit, onSelect, onChange, onAdd }) => {
   // While editing, the rows shown. Removed places stay listed so they can be undone.
   const [rows, setRows] = useState(null);
 
@@ -101,25 +101,25 @@ const SavedPlaces = ({ places, readings, current, unit, onSelect, onChange }) =>
                 </li>
               );
             })}
-            {canSave && !isFull && (
+            {!isFull && (
               <li>
                 <button
                   type="button"
-                  aria-label={`Save ${placeTitle(current)}`}
-                  onClick={() => onChange([...places, current])}
+                  aria-label={canSave ? `Save ${placeTitle(current)}` : 'Add a place'}
+                  onClick={() => (canSave ? onChange([...places, current]) : onAdd())}
                 >
                   <span className="mini mini-add" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><path d="M12 5V19M5 12H19" /></svg>
                   </span>
-                  <span className="place-name">{placeTitle(current)}</span>
-                  <strong>Save</strong>
+                  <span className="place-name">{canSave ? placeTitle(current) : 'Add place'}</span>
+                  {canSave && <strong>Save</strong>}
                 </button>
               </li>
             )}
           </ul>
           {canSave && isFull && (
             <p className="places-full">
-              You have {MAX_PLACES} places, which is the most you can save. Remove one to add {placeTitle(current)}.
+              You can save up to {MAX_PLACES} places. Remove one to add {placeTitle(current)}.
             </p>
           )}
         </>

@@ -1,7 +1,7 @@
 // Saved places live in this browser only. Each one is
 // { latitude, longitude, name, label?, nickname? }.
 export const STORAGE_KEY = 'weather-wizard:saved-places';
-export const MAX_PLACES = 8;
+export const MAX_PLACES = 6;
 
 export const placeKey = ({ latitude, longitude }) => `${latitude},${longitude}`;
 export const isSamePlace = (a, b) => placeKey(a) === placeKey(b);

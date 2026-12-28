@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
+import PlaceSearch from './PlaceSearch';
 
 const LOCATION_ERRORS = {
   1: 'Location is blocked for this site. Allow it in your browser, or search for a place.',
@@ -12,10 +13,10 @@ const getPosition = () =>
     navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10_000, maximumAge: 300_000 });
   });
 
-const WeatherForm = ({ getWeather, initialPlace }) => {
+// While adding, the next place found is also saved.
+const WeatherForm = ({ getWeather, initialPlace, isAdding }) => {
   const [mode, setMode] = useState(initialPlace && !initialPlace.label ? 'coordinates' : 'place');
   const [query, setQuery] = useState(initialPlace?.label ?? '');
-  const [matches, setMatches] = useState([]);
   const [selected, setSelected] = useState(initialPlace?.label ? initialPlace : null);
   const [searching, setSearching] = useState(null); // 'place' or 'location'
   const [latitude, setLatitude] = useState(String(initialPlace?.latitude ?? ''));
@@ -32,18 +33,18 @@ const WeatherForm = ({ getWeather, initialPlace }) => {
   const resetSearch = () => {
     latestSearch.current += 1;
     setSearching(null);
-    setMatches([]);
     setSelected(null);
     setErrors({});
   };
 
-  const handleQueryChange = (e) => {
+  const handleQueryChange = (text) => {
     resetSearch();
-    setQuery(e.target.value);
+    setQuery(text);
   };
 
   const selectPlace = (place) => {
-    setMatches([]);
+    setErrors({});
+    setQuery(place.label ?? '');
     setSelected(place);
     setLatitude(String(place.latitude));
     setLongitude(String(place.longitude));
@@ -51,6 +52,11 @@ const WeatherForm = ({ getWeather, initialPlace }) => {
   };
 
   const submitPlace = async () => {
+    // Nothing was typed since the last pick, so refresh it.
+    if (selected && query === selected.label) {
+      getWeather(selected);
+      return;
+    }
     resetSearch();
     if (!query.trim()) {
       setErrors({ place: 'Enter a city or ZIP code' });
@@ -59,14 +65,14 @@ const WeatherForm = ({ getWeather, initialPlace }) => {
     const search = latestSearch.current;
     setSearching('place');
     try {
-      const places = await api('places', { params: { q: query } });
+      // The best match first; the slower, complete search knows some smaller towns.
+      let places = await api('places/suggest', { params: { q: query } });
+      if (places.length === 0) places = await api('places', { params: { q: query } });
       if (search !== latestSearch.current) return;
       if (places.length === 0) {
         setErrors({ place: 'No place found. Check the spelling, or add a state or country.' });
-      } else if (places.length === 1) {
-        selectPlace(places[0]);
       } else {
-        setMatches(places);
+        selectPlace(places[0]);
       }
     } catch (err) {
       if (search !== latestSearch.current) return;
@@ -90,7 +96,6 @@ const WeatherForm = ({ getWeather, initialPlace }) => {
       const longitude = Number(coords.longitude.toFixed(2));
       const place = await api('places/name', { params: { lat: latitude, lon: longitude } });
       if (search !== latestSearch.current) return;
-      setQuery(place?.label ?? '');
       selectPlace(place ?? { name: 'Your location', label: 'Your location', latitude, longitude });
     } catch (err) {
       if (search !== latestSearch.current) return;
@@ -128,13 +133,12 @@ const WeatherForm = ({ getWeather, initialPlace }) => {
   const switchMode = () => {
     latestSearch.current += 1;
     setSearching(null);
-    setMatches([]);
     setErrors({});
     setMode(mode === 'place' ? 'coordinates' : 'place');
   };
 
-  const renderField = (id, label, placeholder, value, onChange, className = 'field') => (
-    <div className={className}>
+  const renderField = (id, label, placeholder, value, onChange) => (
+    <div className="field">
       <label htmlFor={id}>{label}</label>
       <input
         id={id}
@@ -154,39 +158,33 @@ const WeatherForm = ({ getWeather, initialPlace }) => {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <div className="fields">
+      <div className={mode === 'place' ? 'fields' : 'fields has-coordinates'}>
         {mode === 'place' ? (
-          renderField('place', 'City or ZIP code', 'Berkeley, CA', query, handleQueryChange, 'field place-field')
+          <PlaceSearch
+            label={isAdding ? 'Add a city or ZIP code' : 'City or ZIP code'}
+            query={query}
+            error={errors.place}
+            shouldFocus={isAdding}
+            isDone={Boolean(selected)}
+            onType={handleQueryChange}
+            onPick={selectPlace}
+          />
         ) : (
           <>
             {renderField('latitude', 'Latitude', '37.87', latitude, (e) => setLatitude(e.target.value))}
             {renderField('longitude', 'Longitude', '-122.27', longitude, (e) => setLongitude(e.target.value))}
           </>
         )}
+        <button className="submit" type="submit">
+          {searching === 'place' ? 'Finding…' : 'Get weather'}
+        </button>
       </div>
 
       {mode === 'place' && (
         <div aria-live="polite">
-          {matches.length > 0 && (
-            <>
-              <p className="matches-label">Which one?</p>
-              <ul className="matches">
-                {matches.map((place) => (
-                  <li key={place.label}>
-                    <button type="button" onClick={() => selectPlace(place)}>
-                      {place.label}
-                      <span className="match-coordinates">
-                        {place.latitude.toFixed(2)}, {place.longitude.toFixed(2)}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
           {selected && (
             <p className="resolved">
-              <strong>{selected.label}</strong>
+              {selected.label !== query && <strong>{selected.label}</strong>}
               <span>Latitude {selected.latitude}, longitude {selected.longitude}</span>
             </p>
           )}
@@ -203,9 +201,6 @@ const WeatherForm = ({ getWeather, initialPlace }) => {
           </button>
         )}
       </div>
-      <button className="submit" type="submit">
-        {searching === 'place' ? 'Finding place…' : 'Get weather'}
-      </button>
     </form>
   );
 };

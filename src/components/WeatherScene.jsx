@@ -20,6 +20,7 @@ const WeatherScene = ({ condition, isNight, orbRef, onStrike }) => {
   return (
     <div className="scene" aria-hidden="true">
       <div className="sky-depth" />
+      <div className="sky-dusk" />
       <div className="sky-wisps" />
       <Cloud className="far-cloud" />
       <Cloud className="far-cloud" />

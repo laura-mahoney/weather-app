@@ -1,7 +1,5 @@
-import { getMoodHue } from '../lib/mood';
+import { getMoodColors } from '../lib/mood';
 import { toDegrees } from '../lib/units';
-
-const moodColor = ({ temp }) => `hsl(${getMoodHue(temp)} 90% 54%)`;
 
 const formatHour = (time, timezone) =>
   new Date((time + timezone) * 1000).toLocaleTimeString('en-US', { timeZone: 'UTC', hour: 'numeric' });
@@ -24,7 +22,7 @@ const HourSlider = ({ readings, timezone, selected, unit, onSelect }) => {
       />
       <div
         className="hours-track"
-        style={{ backgroundImage: `linear-gradient(90deg, ${readings.map(moodColor).join(', ')})` }}
+        style={{ backgroundImage: `linear-gradient(90deg, ${readings.map((reading) => getMoodColors(reading).bar).join(', ')})` }}
         aria-hidden="true"
       >
         <span className="hours-thumb" />

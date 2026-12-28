@@ -1,10 +1,10 @@
 // Draws the big orb as a picture for sharing. Positions on the orb are
 // fractions of its width, matching the page's styles.
 import { FACES, getMood } from './face';
-import { getMoodHue } from './mood';
+import { getMoodColors } from './mood';
 import { toDegrees } from './units';
 import { drawStill } from './stone';
-import { CLOUD_OUTLINE, CLOUD_PUFFS, CRATERS, FACE_SHAPES } from './shapes';
+import { CLOUD_OUTLINE, CLOUD_PUFFS, CRATERS, drawGlint, FACE_SHAPES } from './shapes';
 
 export const FORMATS = {
   // Stories cover the top and bottom of the picture with their own buttons.
@@ -15,7 +15,7 @@ export const FORMATS = {
 const INK = '#0f0d20';
 const FONT = 'Inter, system-ui, Avenir, Helvetica, Arial, sans-serif';
 const COLORS = ['sky', 'disc', 'text', 'cloud', 'cloud-shade', 'ray', 'shade'];
-const AMOUNTS = ['craters', 'sunlight', 'rays', 'air', 'wisps'];
+const AMOUNTS = ['craters', 'sunlight', 'rays', 'air', 'wisps', 'dusk'];
 
 // The page's styles decide the colors for each kind of weather.
 export const readPalette = (element) => {
@@ -107,6 +107,17 @@ const drawAir = (context, { width, height }, { air, wisps }) => {
   });
 };
 
+// The night sky: near black overhead, bluer at the horizon.
+const drawDusk = (context, { width, height }, { dusk }) => {
+  if (!dusk) return;
+  context.fillStyle = addStops(context.createLinearGradient(0, 0, 0, height), [
+    [0, `rgba(3, 8, 34, ${0.5 * dusk})`],
+    [0.5, 'rgba(3, 8, 34, 0)'],
+    [1, `rgba(76, 134, 230, ${0.28 * dusk})`],
+  ]);
+  context.fillRect(0, 0, width, height);
+};
+
 const drawWeather = (context, { width, height }, { condition, isNight }) => {
   const random = makeRandom();
   within(context, () => {
@@ -114,8 +125,13 @@ const drawWeather = (context, { width, height }, { condition, isNight }) => {
     context.lineCap = 'round';
     if (isNight && (condition === 'clear' || condition === 'partly-cloudy')) {
       for (let i = 0; i < 90; i += 1) {
+        const [x, y] = [random(0, width), random(0, height)];
         context.globalAlpha = random(0.25, 0.85);
-        dot(context, random(0, width), random(0, height), random(1.2, 3.6));
+        dot(context, x, y, random(1.2, 3.6));
+        if (i % 9 === 0) {
+          context.globalAlpha = 0.9;
+          drawGlint(context, x, y, random(12, 24));
+        }
       }
     } else if (condition === 'snow') {
       for (let i = 0; i < 110; i += 1) {
@@ -150,24 +166,31 @@ const drawBolt = (context, orb) => {
     context.lineJoin = 'round';
     context.strokeStyle = '#fff';
     context.lineWidth = 9;
-    context.shadowColor = '#9b5cff';
+    context.shadowColor = '#7aa2ff';
     context.shadowBlur = 40;
     context.stroke();
     context.stroke();
   });
 };
 
-const drawGlow = (context, orb, hue) => {
-  const shifts = [0, 30, -27, 10, -34, 37, 12, -14];
-  shifts.forEach((shift, i) => {
-    const angle = (i / shifts.length) * Math.PI * 2;
+const drawGlow = (context, orb, [a, b, c]) => {
+  // An even halo, then patches of its other colors.
+  context.fillStyle = addStops(context.createRadialGradient(orb.x, orb.y, orb.r * 0.95, orb.x, orb.y, orb.r * 1.5), [
+    [0, fade(b, 0.95)],
+    [0.35, fade(b, 0.5)],
+    [1, fade(c, 0)],
+  ]);
+  dot(context, orb.x, orb.y, orb.r * 1.5);
+  const lights = [a, b, a, c, b, a, b, c];
+  lights.forEach((color, i) => {
+    const angle = (i / lights.length) * Math.PI * 2;
     const x = orb.x + Math.cos(angle) * orb.r * 0.72;
     const y = orb.y + Math.sin(angle) * orb.r * 0.72;
     const reach = orb.r * 0.72;
     const light = context.createRadialGradient(x, y, 0, x, y, reach);
-    light.addColorStop(0, `hsla(${hue + shift}, 100%, 62%, 1)`);
-    light.addColorStop(0.45, `hsla(${hue + shift}, 100%, 64%, 0.6)`);
-    light.addColorStop(1, `hsla(${hue + shift}, 100%, 66%, 0)`);
+    light.addColorStop(0, fade(color, 0.7));
+    light.addColorStop(0.45, fade(color, 0.35));
+    light.addColorStop(1, fade(color, 0));
     context.fillStyle = light;
     dot(context, x, y, reach);
   });
@@ -196,7 +219,7 @@ const drawRays = (context, orb, palette) => {
   });
 };
 
-const drawDisc = (context, orb, palette, hue) => {
+const drawDisc = (context, orb, palette, colors) => {
   const size = orb.r * 2;
   within(context, () => {
     context.beginPath();
@@ -205,7 +228,7 @@ const drawDisc = (context, orb, palette, hue) => {
     context.translate(orb.x - orb.r, orb.y - orb.r);
     context.fillStyle = palette.disc;
     context.fillRect(0, 0, size, size);
-    const stone = drawStill(hue, [1, 3, 5].map((i) => parseInt(palette.disc.slice(i, i + 2), 16)));
+    const stone = drawStill(colors);
     if (stone) context.drawImage(stone, 0, 0, size, size);
 
     // Round it: the far side falls into shade.
@@ -483,13 +506,15 @@ export const drawShareCard = (canvas, card, formatName, line) => {
   context.fillStyle = palette.sky;
   context.fillRect(0, 0, width, height);
   drawAir(context, format, palette);
+  drawDusk(context, format, palette);
   drawWeather(context, format, reading);
-  drawGlow(context, orb, getMoodHue(reading.temp));
+  const colors = getMoodColors(reading);
+  drawGlow(context, orb, colors.glow);
   if (reading.condition.startsWith('thunder')) drawBolt(context, orb);
   drawRays(context, orb, palette);
   const isCloudy = reading.condition !== 'clear';
   if (isCloudy) drawCloud(context, orb, palette, 0.69, 0.01, 0.46);
-  drawDisc(context, orb, palette, getMoodHue(reading.temp));
+  drawDisc(context, orb, palette, colors);
   drawSetting(context, orb);
   if (isCloudy) drawCloud(context, orb, palette, -0.15, 0.723, 0.46);
   if (isCloudy && reading.condition !== 'partly-cloudy') drawCloud(context, orb, palette, 0.76, 0.701, 0.36);

@@ -1,6 +1,7 @@
 import { UserError } from './errors.js';
 import { getCurrent, getForecast } from './forecast.js';
 import { nameCoordinates, searchPlaces } from './places.js';
+import { suggestPlaces } from './suggest.js';
 import { askWizard } from './wizard.js';
 
 const MAX_QUESTION = 300;
@@ -42,6 +43,8 @@ const readJson = async (req) => {
 
 const routes = {
   'GET /api/places': async (req, params) => searchPlaces((params.get('q') ?? '').slice(0, 100)),
+
+  'GET /api/places/suggest': async (req, params) => suggestPlaces((params.get('q') ?? '').slice(0, 100)),
 
   'GET /api/places/name': async (req, params) =>
     nameCoordinates(...readCoordinates(params.get('lat'), params.get('lon'))),

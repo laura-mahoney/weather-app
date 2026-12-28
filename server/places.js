@@ -25,9 +25,16 @@ const getStateCode = (text) => {
   );
 };
 
+export const getStateName = (text) => US_STATES[getStateCode(text)];
+
+// "Dubai, Dubai, United Arab Emirates" says it twice; "New York, New York" is
+// how Americans write it.
+export const joinLabel = (name, region, country, countryCode) =>
+  [name, region !== name || countryCode === 'US' ? region : null, country].filter(Boolean).join(', ');
+
 const toPlace = ({ name, state, country, lat, lon }) => ({
   name,
-  label: [name, state, countryNames.of(country)].filter(Boolean).join(', '),
+  label: joinLabel(name, state, countryNames.of(country), country),
   latitude: Number(lat.toFixed(4)),
   longitude: Number(lon.toFixed(4)),
 });
