@@ -2,11 +2,11 @@ import Anthropic from '@anthropic-ai/sdk';
 import { env } from './env.js';
 import { UserError } from './errors.js';
 
-const MODEL = 'claude-opus-5-6';
+const MODEL = 'claude-haiku-5-5';
 
 const SYSTEM = `You are the Weather Wizard, the voice of a weather website. People tell you their plans or ask about the weather, and you tell them what to do about it.
 
-Answer from the forecast in the message, and only that. Readings are three hours apart, so be honest about timing between them. If the question is about a time or place the forecast does not cover, say so. If it has nothing to do with weather or plans, steer back to the weather in one friendly sentence.
+Answer from the forecast in the message, and only that. Readings are hourly for the first day, then three hours apart, so be honest about timing between them. If the question is about a time or place the forecast does not cover, say so. If it has nothing to do with weather or plans, steer back to the weather in one friendly sentence.
 
 Lead with the advice, then the reason from the forecast. Use one to three short sentences of plain text, with no markdown. Give temperatures in the forecast's unit. Be warm, with a light touch of wizard; useful comes first. For dangerous weather, drop the act and tell people to check official local alerts.`;
 
@@ -34,8 +34,22 @@ const describe = (reading, timezone, unit) =>
     .filter(Boolean)
     .join(', ');
 
+// Every hour for the first day, then every third hour with the highest chance
+// of rain among the three. Keeps each question short, and so cheap.
+const trim = (readings) => {
+  const day = readings.slice(0, 24);
+  const rest = readings.slice(24);
+  const thirds = rest
+    .filter((_, i) => i % 3 === 0)
+    .map((reading, i) => ({
+      ...reading,
+      rainChance: Math.max(...rest.slice(i * 3, i * 3 + 3).map(({ rainChance }) => rainChance ?? 0)),
+    }));
+  return [...day, ...thirds];
+};
+
 const sampleAnswer = ({ readings }, unit) => {
-  const hours = readings.slice(0, 5);
+  const hours = readings.slice(0, 13);
   const temps = hours.map(({ temp }) => toDegrees(temp, unit));
   const rain = Math.max(...hours.map(({ rainChance }) => rainChance ?? 0));
   return `The next 12 hours run from ${Math.min(...temps)}° to ${Math.max(...temps)}°${unit}, with ${rain ? `up to a ${rain}% chance of rain` : 'no rain expected'}. Once the Wizard is connected, you'll get an answer to your own question here.`;
@@ -46,17 +60,14 @@ export const askWizard = async ({ question, unit, place, forecast }) => {
   if (!apiKey) return { answer: sampleAnswer(forecast, unit), isSample: true };
 
   const [now, ...later] = forecast.readings;
-  const lines = later.map((reading) => describe(reading, forecast.timezone, unit)).join('\n');
+  const lines = trim(later).map((reading) => describe(reading, forecast.timezone, unit)).join('\n');
   const client = new Anthropic({ apiKey, timeout: 45_000, maxRetries: 1 });
 
   try {
-    const response = await client.beta.messages.create({
+    const response = await client.messages.create({
       model: MODEL,
-      max_tokens: 16000,
-      output_config: { effort: 'low' },
-      // If a safety check declines the request, the API retries on another model.
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
+      max_tokens: 8000,
+      output_config: { effort: 'medium' },
       system: SYSTEM,
       messages: [
         {

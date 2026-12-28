@@ -11,7 +11,7 @@ const SCENES = {
   snow: { ...DRY, flakes: 150 },
 };
 // Stars stay faint behind these.
-const TEXT = 'h1 span, .intro, .card';
+const TEXT = 'h1 span, .intro, .card, .credits';
 const STARS = { clear: 1, 'partly-cloudy': 0.6, resting: 0.8 };
 
 const MAX_PARTICLES = 700;

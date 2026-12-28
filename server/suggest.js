@@ -1,7 +1,7 @@
-import { getStateName, joinLabel, searchPlaces } from './places.js';
+import { UserError } from './errors.js';
+import { getStateName, joinLabel } from './places.js';
 
-// OpenWeather only finds complete names, so matches while typing come from
-// Open-Meteo. It is free for non-commercial use and needs no key.
+// Free for non-commercial use, with no key: https://open-meteo.com/en/docs/geocoding-api
 const URL_BASE = 'https://geocoding-api.open-meteo.com/v1/search';
 const MOST = 6;
 const MOST_REMEMBERED = 500;
@@ -11,12 +11,25 @@ const remembered = new Map();
 const fold = (text) =>
   (text ?? '').normalize('NFD').replace(/[\p{M}.]/gu, '').toLowerCase().replace(/^saint(?= |$)/, 'st');
 
-const search = async (name) => {
-  const query = new URLSearchParams({ name, count: 30, language: 'en', format: 'json' });
+const search = async (name, options) => {
+  const query = new URLSearchParams({ name, count: 30, language: 'en', format: 'json', ...options });
   const response = await fetch(`${URL_BASE}?${query}`, { signal: AbortSignal.timeout(4000) });
   if (!response.ok) throw new Error(`Place suggestions failed: ${response.status}`);
   return (await response.json()).results ?? [];
 };
+
+const toPlace = ({ name, admin1, country, country_code: code, latitude, longitude }) => ({
+  name,
+  label: joinLabel(name, admin1, country, code),
+  latitude: Number(latitude.toFixed(4)),
+  longitude: Number(longitude.toFixed(4)),
+});
+
+const findZip = async (zip) =>
+  (await search(zip, { countryCode: 'US' }))
+    .filter(({ postcodes, country }) => country && postcodes?.includes(zip))
+    .slice(0, 1)
+    .map(toPlace);
 
 const find = async (text) => {
   const [city, region] = text.split(',').map((part) => part.trim());
@@ -26,7 +39,7 @@ const find = async (text) => {
     ? (await Promise.all([search(`St ${rest}`), search(`Saint ${rest}`), search(`St. ${rest}`)]))
         .flat()
         .sort((a, b) => (b.population ?? 0) - (a.population ?? 0))
-    : await search(city);
+    : await search(city, region && { count: 100 });
 
   // "Portland, OR", "Portland, Ore" and "London, uk" all narrow the list.
   const wanted = region && [fold(region), fold(getStateName(region))].filter(Boolean);
@@ -45,33 +58,29 @@ const find = async (text) => {
   // Tiny hamlets have no known population. Show them only if little else fits.
   const known = towns.filter(({ population }) => population > 0);
   const places = new Map();
-  (known.length > 0 ? known : towns).forEach(({ name, admin1, country, latitude, longitude, country_code: code }) => {
-    const label = joinLabel(name, admin1, country, code);
-    if (!places.has(label)) {
-      places.set(label, {
-        name, label, latitude: Number(latitude.toFixed(4)), longitude: Number(longitude.toFixed(4)),
-      });
-    }
+  (known.length > 0 ? known : towns).map(toPlace).forEach((place) => {
+    if (!places.has(place.label)) places.set(place.label, place);
   });
   return [...places.values()].slice(0, MOST);
 };
 
 export const suggestPlaces = async (text) => {
   const query = text.trim();
-  if (/^\d/.test(query)) return /^\d{5}(-\d{4})?$/.test(query) ? searchPlaces(query) : [];
+  const [, zip] = query.match(/^(\d{5})(?:-\d{4})?$/) ?? [];
+  if (/^\d/.test(query) && !zip) return [];
   if (query.split(',')[0].trim().length < 2) return [];
 
   const key = fold(query);
   if (remembered.has(key)) return remembered.get(key);
   let places;
   try {
-    places = await find(query);
+    places = zip ? await findZip(zip) : await find(query);
     // "Berkeley CA", without the comma
     const [, city, state] = query.match(/^(.+)\s+([a-z]{2})$/i) ?? [];
     if (places.length === 0 && state && getStateName(state)) places = await find(`${city}, ${state}`);
   } catch (error) {
     console.error(error);
-    return searchPlaces(query);
+    throw new UserError(502, 'Place search is not responding. Try again in a moment.');
   }
   if (remembered.size >= MOST_REMEMBERED) remembered.delete(remembered.keys().next().value);
   remembered.set(key, places);

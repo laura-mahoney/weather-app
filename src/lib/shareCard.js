@@ -6,11 +6,7 @@ import { toDegrees } from './units';
 import { drawStill } from './stone';
 import { CLOUD_OUTLINE, CLOUD_PUFFS, CRATERS, drawGlint, FACE_SHAPES } from './shapes';
 
-export const FORMATS = {
-  // Stories cover the top and bottom of the picture with their own buttons.
-  story: { label: 'Story', width: 1080, height: 1920, orb: { y: 790, r: 390 }, line: { y: 1420, size: 84, rows: 3 } },
-  square: { label: 'Square', width: 1080, height: 1080, orb: { y: 410, r: 295 }, line: { y: 870, size: 64, rows: 2 } },
-};
+const FORMAT = { width: 1080, height: 1080, orb: { y: 410, r: 295 }, line: { y: 870, size: 64, rows: 2 } };
 
 const INK = '#0f0d20';
 const FONT = 'Inter, system-ui, Avenir, Helvetica, Arial, sans-serif';
@@ -27,7 +23,7 @@ export const readPalette = (element) => {
   ]);
 };
 
-// The same scatter every time, so the picture holds still while a line is typed.
+// The same scatter every time, so every picture has the same sky.
 const makeRandom = () => {
   let seed = 7;
   return (min, max) => {
@@ -494,20 +490,19 @@ const formatTime = ({ time }, timezone) =>
   });
 
 // card is { name, reading, timezone, unit, palette }.
-export const drawShareCard = (canvas, card, formatName, line) => {
-  const format = FORMATS[formatName];
+export const drawShareCard = (canvas, card, line) => {
   const { reading, palette } = card;
-  const { width, height } = format;
-  const orb = { x: width / 2, ...format.orb };
+  const { width, height } = FORMAT;
+  const orb = { x: width / 2, ...FORMAT.orb };
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d');
 
   context.fillStyle = palette.sky;
   context.fillRect(0, 0, width, height);
-  drawAir(context, format, palette);
-  drawDusk(context, format, palette);
-  drawWeather(context, format, reading);
+  drawAir(context, FORMAT, palette);
+  drawDusk(context, FORMAT, palette);
+  drawWeather(context, FORMAT, reading);
   const colors = getMoodColors(reading);
   drawGlow(context, orb, colors.glow);
   if (reading.condition.startsWith('thunder')) drawBolt(context, orb);
@@ -521,23 +516,15 @@ export const drawShareCard = (canvas, card, formatName, line) => {
   drawFace(context, orb, getMood(reading));
   drawReading(context, orb, card);
 
-  if (line.trim()) drawLine(context, format, palette.text, line.trim());
+  if (line.trim()) drawLine(context, FORMAT, palette.text, line.trim());
 
   context.fillStyle = palette.text;
   context.textBaseline = 'middle';
   const time = formatTime(reading, card.timezone);
-  if (formatName === 'story') {
-    context.textAlign = 'center';
-    setFont(context, 64, 800, -0.04);
-    context.fillText('Weather Wizard', width / 2, 250);
-    setFont(context, 36, 500);
-    context.fillText(time, width / 2, 1620);
-  } else {
-    context.textAlign = 'left';
-    setFont(context, 40, 800, -0.04);
-    context.fillText('Weather Wizard', 64, 1010);
-    context.textAlign = 'right';
-    setFont(context, 30, 500);
-    context.fillText(time, width - 64, 1011);
-  }
+  context.textAlign = 'left';
+  setFont(context, 40, 800, -0.04);
+  context.fillText('Weather Wizard', 64, 1010);
+  context.textAlign = 'right';
+  setFont(context, 30, 500);
+  context.fillText(time, width - 64, 1011);
 };

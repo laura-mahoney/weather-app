@@ -1,15 +1,16 @@
+import { formatHour } from '../lib/formatHour';
 import { getMoodColors } from '../lib/mood';
 import { toDegrees } from '../lib/units';
 
-const formatHour = (time, timezone) =>
-  new Date((time + timezone) * 1000).toLocaleTimeString('en-US', { timeZone: 'UTC', hour: 'numeric' });
+// How many hours apart the labels are. The slider stops at every hour.
+const LABEL_EVERY = 3;
 
 const HourSlider = ({ readings, timezone, selected, unit, onSelect }) => {
   const labels = readings.map(({ time }, index) => (index === 0 ? 'Now' : formatHour(time, timezone)));
   const { temp, description } = readings[selected];
 
   return (
-    <div className="hours" style={{ '--count': readings.length, '--selected': selected }}>
+    <div className="hours" style={{ '--count': Math.ceil(readings.length / LABEL_EVERY), '--at': selected / (readings.length - 1) }}>
       <input
         type="range"
         min="0"
@@ -28,7 +29,7 @@ const HourSlider = ({ readings, timezone, selected, unit, onSelect }) => {
         <span className="hours-thumb" />
       </div>
       <ol className="hours-list" aria-hidden="true">
-        {readings.map((reading, index) => (
+        {readings.map((reading, index) => index % LABEL_EVERY === 0 && (
           <li key={reading.time} className={index === selected ? 'is-selected' : undefined}>
             <span>{labels[index]}</span>
             <strong>{toDegrees(reading.temp, unit)}°</strong>

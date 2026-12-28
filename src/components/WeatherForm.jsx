@@ -65,9 +65,8 @@ const WeatherForm = ({ getWeather, initialPlace, isAdding }) => {
     const search = latestSearch.current;
     setSearching('place');
     try {
-      // The best match first; the slower, complete search knows some smaller towns.
-      let places = await api('places/suggest', { params: { q: query } });
-      if (places.length === 0) places = await api('places', { params: { q: query } });
+      // The best match comes first.
+      const places = await api('places/suggest', { params: { q: query } });
       if (search !== latestSearch.current) return;
       if (places.length === 0) {
         setErrors({ place: 'No place found. Check the spelling, or add a state or country.' });
@@ -94,7 +93,8 @@ const WeatherForm = ({ getWeather, initialPlace, isAdding }) => {
       // Two decimals is about a kilometer: enough for weather, and more private.
       const latitude = Number(coords.latitude.toFixed(2));
       const longitude = Number(coords.longitude.toFixed(2));
-      const place = await api('places/name', { params: { lat: latitude, lon: longitude } });
+      // The weather only needs the spot, so carry on if its name can't be found.
+      const place = await api('places/name', { params: { lat: latitude, lon: longitude } }).catch(() => null);
       if (search !== latestSearch.current) return;
       selectPlace(place ?? { name: 'Your location', label: 'Your location', latitude, longitude });
     } catch (err) {

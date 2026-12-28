@@ -8,6 +8,8 @@ What we've added and when, and what we could add next. Times are US Eastern.
 
 | Time | Feature | What it does |
 | --- | --- | --- |
+| 9:39 PM | Hour by hour, with no weather key | Weather now comes from Open-Meteo, so the slider stops at every hour; city names come from OpenStreetMap, with credits on the page. The Wizard uses Claude Haiku 5.5, with 10 questions an hour per visitor |
+| 9:31 PM | Simple sharing | One button opens your device's share menu with the picture and a short message; without one, a small menu offers text, email, WhatsApp, or the picture to copy or save. Replaces the share card window |
 | 9:04 PM | Search as you type | Matching places drop down while you type, by mouse, touch or arrow keys; the plus stays in the row until six places are saved, and what you find with it is saved |
 | 8:56 PM | Glass cards | Three frosted cards hold the places and search, the Wizard, and the next 12 hours, so the title and sun stand alone in the sky |
 | 8:53 PM | Roomier layout | The button sits beside the search box, saved places have simpler rings and stop at six, and stars stay faint behind words |
@@ -56,7 +58,7 @@ Not built yet.
 ### Bigger
 
 - **Going online:** planned, waiting for a go-ahead. Usage limits come first, then hosting.
-- **Site link on share cards:** once the site is online.
+- **Site link on the shared picture:** once the site is online. Shared messages already add it.
 - **Morning note:** one useful sentence each morning, based on your routine. Needs the site online and the Wizard connected.
 - **Trip mode:** a packing list for a place and dates.
 - **Phone home screen:** an app icon or widget.

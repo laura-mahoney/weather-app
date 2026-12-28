@@ -1,11 +1,12 @@
 import { UserError } from './errors.js';
 import { getCurrent, getForecast } from './forecast.js';
-import { nameCoordinates, searchPlaces } from './places.js';
+import { nameSpot } from './nameSpot.js';
 import { suggestPlaces } from './suggest.js';
 import { askWizard } from './wizard.js';
 
 const MAX_QUESTION = 300;
-const QUESTIONS_PER_HOUR = 30;
+const QUESTIONS_PER_HOUR = 10;
+const HOURS_SHOWN = 13; // Now, and the next 12
 const HOUR = 60 * 60 * 1000;
 
 // Keeps one visitor from running up the AI bill. Resets when the server restarts.
@@ -42,16 +43,14 @@ const readJson = async (req) => {
 };
 
 const routes = {
-  'GET /api/places': async (req, params) => searchPlaces((params.get('q') ?? '').slice(0, 100)),
-
   'GET /api/places/suggest': async (req, params) => suggestPlaces((params.get('q') ?? '').slice(0, 100)),
 
   'GET /api/places/name': async (req, params) =>
-    nameCoordinates(...readCoordinates(params.get('lat'), params.get('lon'))),
+    nameSpot(...readCoordinates(params.get('lat'), params.get('lon'))),
 
   'GET /api/weather': async (req, params) => {
     const forecast = await getForecast(...readCoordinates(params.get('lat'), params.get('lon')));
-    return { ...forecast, readings: forecast.readings.slice(0, 5) };
+    return { ...forecast, readings: forecast.readings.slice(0, HOURS_SHOWN) };
   },
 
   'GET /api/weather/now': async (req, params) =>
@@ -67,7 +66,7 @@ const routes = {
     return askWizard({
       question: question.trim(),
       unit: unit === 'C' ? 'C' : 'F',
-      place: String(place || forecast.name).slice(0, 100),
+      place: String(place || 'an unnamed spot').slice(0, 100),
       forecast,
     });
   },

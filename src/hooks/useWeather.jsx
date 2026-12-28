@@ -13,11 +13,14 @@ const useWeather = () => {
   const getWeather = useCallback(async (place) => {
     const request = ++latestRequest.current;
     try {
-      const data = await api('weather', {
-        params: { lat: place.latitude, lon: place.longitude },
-      });
+      const params = { lat: place.latitude, lon: place.longitude };
+      const [data, spot] = await Promise.all([
+        api('weather', { params }),
+        // Typed coordinates have no name yet. The weather can do without one.
+        place.name ? place : api('places/name', { params }).catch(() => null),
+      ]);
       if (request !== latestRequest.current) return null;
-      const name = place.name || data.name;
+      const name = spot?.name ?? 'This spot';
       setWeather({ ...data, place, name });
       setLookups((count) => count + 1);
       setError(null);

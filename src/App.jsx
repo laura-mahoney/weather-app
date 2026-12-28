@@ -7,7 +7,7 @@ import DemoPanel from './components/DemoPanel';
 import Face from './components/Face';
 import HourSlider from './components/HourSlider';
 import SavedPlaces from './components/SavedPlaces';
-import ShareCard from './components/ShareCard';
+import ShareMenu from './components/ShareMenu';
 import SunRays from './components/SunRays';
 import Stone from './components/Stone';
 import UnitToggle from './components/UnitToggle';
@@ -16,6 +16,7 @@ import WeatherScene from './components/WeatherScene';
 import useSavedPlaces from './hooks/useSavedPlaces';
 import useWeather from './hooks/useWeather';
 import { getMood } from './lib/face';
+import { formatHour } from './lib/formatHour';
 import { loadLastPlace } from './lib/lastPlace';
 import { getMoodColors } from './lib/mood';
 import { isSamePlace, MAX_PLACES, placeKey, placeTitle } from './lib/savedPlaces';
@@ -176,7 +177,9 @@ function App() {
         </div>
         {weather && (
           <section className='card forecast' aria-labelledby='forecast-title'>
-            <h2 id='forecast-title'>Next 12 hours</h2>
+            <h2 id='forecast-title'>
+              Next 12 hours{hour > 0 && <span> · {formatHour(reading.time, weather.timezone)}</span>}
+            </h2>
             <UnitToggle unit={unit} onChange={changeUnit} />
             <HourSlider
               readings={weather.readings}
@@ -185,10 +188,22 @@ function App() {
               unit={unit}
               onSelect={(next) => setPreview({ lookup: lookups, hour: next })}
             />
-            <ShareCard name={weather.name || 'My weather'} reading={reading} timezone={weather.timezone} unit={unit} />
+            <ShareMenu
+              key={lookups}
+              name={weather.name || 'My spot'}
+              reading={reading}
+              timezone={weather.timezone}
+              unit={unit}
+              isNow={hour === 0}
+            />
           </section>
         )}
       </div>
+      <footer className='credits'>
+        Weather by <a href='https://open-meteo.com/'>Open-Meteo</a>. Places from{' '}
+        <a href='https://www.geonames.org/'>GeoNames</a> and{' '}
+        © <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap contributors</a>.
+      </footer>
       {IS_DEMO && <DemoPanel demo={demo} onChange={setDemo} />}
     </main>
   );
