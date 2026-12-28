@@ -538,6 +538,164 @@
   opacity: 1;
 }
 
+/* Every saved place moves a little, each in its own way and out of step with
+   its neighbors. Sleepers also have their z's, and hot ones their sweat. */
+.places-row li:nth-child(3n + 2) {
+  --offset: -1.3s;
+}
+
+.places-row li:nth-child(3n) {
+  --offset: -2.6s;
+}
+
+.places-row .mini:not(.mini-add) {
+  animation: mini-pop 500ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+@keyframes mini-pop {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+.mini-disc {
+  animation: mini-bob 3.6s ease-in-out var(--offset, 0s) infinite;
+}
+
+@keyframes mini-bob {
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+.mini[data-mood='asleep'] .mini-disc {
+  animation-name: mini-breathe;
+  animation-duration: 5s;
+}
+
+@keyframes mini-breathe {
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* Sunny and snowy: a happy little dance */
+.mini:is([data-mood='squint'], [data-mood='shades'], [data-mood='playful']) .mini-disc {
+  animation-name: mini-dance;
+  animation-duration: 2.8s;
+}
+
+@keyframes mini-dance {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-2.5px) rotate(-9deg);
+  }
+  75% {
+    transform: translateY(-2.5px) rotate(9deg);
+  }
+}
+
+.mini[data-mood='shiver'] .mini-disc {
+  animation: mini-shiver 3.2s linear var(--offset, 0s) infinite;
+}
+
+@keyframes mini-shiver {
+  0%,
+  58%,
+  100% {
+    transform: none;
+  }
+  62%,
+  70%,
+  78%,
+  86%,
+  94% {
+    transform: translateX(-1.2px) rotate(-2deg);
+  }
+  66%,
+  74%,
+  82%,
+  90% {
+    transform: translateX(1.2px) rotate(2deg);
+  }
+}
+
+/* Storms: a jump at each flash */
+.mini[data-mood='nervous'] .mini-disc {
+  animation-name: mini-jump;
+  animation-duration: 4s;
+}
+
+@keyframes mini-jump {
+  0%,
+  8%,
+  100% {
+    transform: none;
+  }
+  3% {
+    transform: translateY(-4px) scale(0.96, 1.05);
+  }
+}
+
+.mini[data-condition^='thunder'] .mini-bolt {
+  animation: mini-flash 4s linear var(--offset, 0s) infinite;
+}
+
+@keyframes mini-flash {
+  0%,
+  6%,
+  18%,
+  100% {
+    opacity: 1;
+  }
+  3%,
+  12% {
+    opacity: 0.15;
+  }
+}
+
+.mini-cloud {
+  animation: mini-drift 5s ease-in-out var(--offset, 0s) infinite;
+}
+
+@keyframes mini-drift {
+  50% {
+    transform: translateX(-5px);
+  }
+}
+
+.mini:is([data-condition='rain'], [data-condition='drizzle'], [data-condition='thunder-rain']) .mini-drops {
+  animation: mini-fall 1.1s linear var(--offset, 0s) infinite;
+}
+
+.mini[data-condition='drizzle'] .mini-drops {
+  animation-duration: 1.9s;
+}
+
+.mini[data-condition='snow'] .mini-flakes {
+  animation: mini-fall 2.8s linear var(--offset, 0s) infinite;
+}
+
+@keyframes mini-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  30%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
 .mini-add {
   background: none;
   box-shadow: none;
@@ -559,6 +717,8 @@
 
 .places-edit {
   display: grid;
+  /* Lets the name boxes shrink, so Remove stays inside the card */
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   margin: 8px 0 0;
   padding: 0;
@@ -2037,6 +2197,8 @@
   .far-cloud,
   .sky-wisps,
   .orb[data-mood],
+  .places-row .mini:not(.mini-add),
+  .mini *,
   .face,
   .face *,
   .glow,

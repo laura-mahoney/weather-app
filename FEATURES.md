@@ -8,6 +8,7 @@ What we've added and when, and what we could add next. Times are US Eastern.
 
 | Time | Feature | What it does |
 | --- | --- | --- |
+| 1:06 AM | Lively saved places | Every saved place moves to match its weather: suns dance, sleepers breathe, rain and snow fall, lightning flashes and clouds drift. New ones pop in |
 | 12:57 AM | Ready to go online | A sun icon for the browser tab and a picture for shared links; the Wizard's limit tells visitors apart, with 200 questions a day for the whole site; odd web addresses no longer stop the server |
 | 12:52 AM | Simpler saved places | Saved places show just the name and a little sun or moon that matches the weather there, with no temperature |
 | 12:50 AM | Clearer, shorter advice | The Wizard's card says it gives advice and names the place you're looking at, with a pin; answers are one or two short sentences with no follow-up questions |
