@@ -45,5 +45,5 @@ While `npm run dev` is running, open http://localhost:5173/?demo to switch betwe
 - Set `ANTHROPIC_API_KEY` in the host's settings instead of uploading `.env`.
 - Set `PLACE_NAMES_USER_AGENT` there too, to the site's name and address. OpenStreetMap asks to know who is calling.
 - Set `SITE_URL` to the site's address before building, so shared links show a picture. Render fills this in by itself.
-- Set `PROXY_COUNT` to the number of proxies the host puts in front of the site, usually 1. Without it, all visitors share one question limit. If it's too high, visitors can dodge the limit.
+- On Render, visitors are told apart by themselves. On another host, set `PROXY_COUNT` to the number of proxies it puts in front of the site, usually 1. Without it, all visitors share one question limit. If it's wrong, the limit may not work, so ask 11 questions to check.
 - Set a spending limit in the Claude Console. The app allows 10 questions an hour per visitor and 200 a day for the whole site, counted in memory (`server/api.js`).

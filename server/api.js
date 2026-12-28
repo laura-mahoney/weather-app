@@ -14,7 +14,10 @@ const DAY = 24 * HOUR;
 // A host passes visitors through its own proxies, so every request seems to come
 // from the host. Each proxy adds the address it saw to the end of
 // X-Forwarded-For; anything before those could be made up by the visitor.
+// Render's last proxy changes from one request to the next, but Cloudflare,
+// which sits in front of Render, always sets the visitor's address itself.
 const getVisitor = (req) => {
+  if (env('RENDER') && req.headers['cf-connecting-ip']) return req.headers['cf-connecting-ip'];
   const proxies = Number(env('PROXY_COUNT')) || 0;
   const forwarded = (req.headers['x-forwarded-for'] ?? '').split(',').map((address) => address.trim());
   return (proxies > 0 && forwarded.at(-proxies)) || req.socket.remoteAddress;
