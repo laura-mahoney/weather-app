@@ -1,3 +1,4 @@
+import { env } from './env.js';
 import { UserError } from './errors.js';
 import { getCurrent, getForecast } from './forecast.js';
 import { nameSpot } from './nameSpot.js';
@@ -6,11 +7,23 @@ import { askWizard } from './wizard.js';
 
 const MAX_QUESTION = 300;
 const QUESTIONS_PER_HOUR = 10;
+const QUESTIONS_PER_DAY = 200; // For the whole site
 const HOURS_SHOWN = 13; // Now, and the next 12
 const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
 
-// Keeps one visitor from running up the AI bill. Resets when the server restarts.
+// A host passes visitors through its own proxies, so every request seems to come
+// from the host. Each proxy adds the address it saw to the end of
+// X-Forwarded-For; anything before those could be made up by the visitor.
+const getVisitor = (req) => {
+  const proxies = Number(env('PROXY_COUNT')) || 0;
+  const forwarded = (req.headers['x-forwarded-for'] ?? '').split(',').map((address) => address.trim());
+  return (proxies > 0 && forwarded.at(-proxies)) || req.socket.remoteAddress;
+};
+
+// Keeps the AI bill small. Both counts reset when the server restarts.
 const questions = new Map();
+let today = { start: 0, count: 0 };
 const limitQuestions = (visitor) => {
   const now = Date.now();
   for (const [key, { start }] of questions) if (now - start > HOUR) questions.delete(key);
@@ -20,6 +33,11 @@ const limitQuestions = (visitor) => {
   if (entry.count > QUESTIONS_PER_HOUR) {
     throw new UserError(429, 'The Wizard needs a rest. Try again in an hour.');
   }
+  if (now - today.start > DAY) today = { start: now, count: 0 };
+  if (today.count >= QUESTIONS_PER_DAY) {
+    throw new UserError(429, 'The Wizard has answered all of today\'s questions. Try again tomorrow.');
+  }
+  today.count += 1;
 };
 
 const readCoordinates = (latitude, longitude) => {
@@ -61,7 +79,7 @@ const routes = {
     const coordinates = readCoordinates(latitude, longitude);
     if (typeof question !== 'string' || !question.trim()) throw new UserError(400, 'Ask the Wizard something first.');
     if (question.length > MAX_QUESTION) throw new UserError(400, `Keep it under ${MAX_QUESTION} characters.`);
-    limitQuestions(req.socket.remoteAddress);
+    limitQuestions(getVisitor(req));
     const forecast = await getForecast(...coordinates);
     return askWizard({
       question: question.trim(),
@@ -74,7 +92,10 @@ const routes = {
 
 // Works as Vite middleware in development and inside server/index.js in production.
 export const handleApi = async (req, res, next) => {
-  const { pathname, searchParams } = new URL(req.url, 'http://localhost');
+  // Bots ask for addresses that can't be read, such as "//".
+  const url = URL.parse(req.url, 'http://localhost');
+  if (!url) return res.writeHead(400).end();
+  const { pathname, searchParams } = url;
   if (!pathname.startsWith('/api/')) return next();
 
   const send = (status, body) => {

@@ -1,8 +1,8 @@
 # Weather Wizard
 
-![Weather Wizard showing a sunny day in Sydney: a smiling sun in sunglasses, swirling yellow, gold and orange like a mood ring in a silver setting, reads 86°F. Frosted glass cards beside and below it hold saved places, a search box, a question box for the Wizard, and a slider for the next 12 hours.](docs/screenshot.jpg)
+![Weather Wizard showing a sunny day in Sydney: a smiling sun, swirling yellow, gold and orange like a mood ring in a silver setting, reads 77°F. Frosted glass cards beside and below it hold saved places, a search box, a question box for the Wizard, and a slider for the next 12 hours.](docs/screenshot.jpg)
 
-Search for a place, see the weather, drag through the next 12 hours, and ask the Wizard about your plans.
+Search for a place, see the weather, drag through the next 12 hours, and ask the Wizard for advice about your plans.
 
 See [FEATURES.md](FEATURES.md) for what's been added and what could come next.
 
@@ -43,4 +43,6 @@ While `npm run dev` is running, open http://localhost:5173/?demo to switch betwe
 - The host has to run Node (`npm run build`, then `npm start`). A static-only host can't run the server.
 - Set `ANTHROPIC_API_KEY` in the host's settings instead of uploading `.env`.
 - Set `PLACE_NAMES_USER_AGENT` there too, to the site's name and address. OpenStreetMap asks to know who is calling.
-- Set a spending limit in the Claude Console. The app allows 10 questions an hour per visitor address, counted in memory. Behind a proxy, all visitors can share one address.
+- Set `SITE_URL` to the site's address before building, so shared links show a picture.
+- Set `PROXY_COUNT` to the number of proxies the host puts in front of the site, usually 1. Without it, all visitors share one question limit. If it's too high, visitors can dodge the limit.
+- Set a spending limit in the Claude Console. The app allows 10 questions an hour per visitor and 200 a day for the whole site, counted in memory (`server/api.js`).

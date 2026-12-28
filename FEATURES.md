@@ -4,6 +4,14 @@ What we've added and when, and what we could add next. Times are US Eastern.
 
 ## Added
 
+### December 28, 2026
+
+| Time | Feature | What it does |
+| --- | --- | --- |
+| 12:57 AM | Ready to go online | A sun icon for the browser tab and a picture for shared links; the Wizard's limit tells visitors apart, with 200 questions a day for the whole site; odd web addresses no longer stop the server |
+| 12:52 AM | Simpler saved places | Saved places show just the name and a little sun or moon that matches the weather there, with no temperature |
+| 12:50 AM | Clearer, shorter advice | The Wizard's card says it gives advice and names the place you're looking at, with a pin; answers are one or two short sentences with no follow-up questions |
+
 ### December 27, 2026
 
 | Time | Feature | What it does |
@@ -57,7 +65,7 @@ Not built yet.
 
 ### Bigger
 
-- **Going online:** planned, waiting for a go-ahead. Usage limits come first, then hosting.
+- **Going online:** the app is ready. Next is choosing a host.
 - **Site link on the shared picture:** once the site is online. Shared messages already add it.
 - **Morning note:** one useful sentence each morning, based on your routine. Needs the site online and the Wizard connected.
 - **Trip mode:** a packing list for a place and dates.

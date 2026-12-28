@@ -129,7 +129,6 @@ function App() {
             places={places}
             readings={placeReadings}
             current={current}
-            unit={unit}
             onSelect={selectSaved}
             onChange={savePlaces}
             onAdd={startAdding}

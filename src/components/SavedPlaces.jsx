@@ -1,15 +1,11 @@
 import { useState } from 'react';
 import { isSamePlace, MAX_PLACES, placeKey, placeTitle } from '../lib/savedPlaces';
-import { toDegrees } from '../lib/units';
 import MiniOrb from './MiniOrb';
 
-const describe = (place, reading, unit) =>
-  [placeTitle(place), reading && `${toDegrees(reading.temp, unit)} degrees, ${reading.description}`]
-    .filter(Boolean)
-    .join(', ');
+const describe = (place, reading) => [placeTitle(place), reading?.description].filter(Boolean).join(', ');
 
 // current is the place on the big orb, if any.
-const SavedPlaces = ({ places, readings, current, unit, onSelect, onChange, onAdd }) => {
+const SavedPlaces = ({ places, readings, current, onSelect, onChange, onAdd }) => {
   // While editing, the rows shown. Removed places stay listed so they can be undone.
   const [rows, setRows] = useState(null);
 
@@ -90,13 +86,12 @@ const SavedPlaces = ({ places, readings, current, unit, onSelect, onChange, onAd
                 <li key={placeKey(place)}>
                   <button
                     type="button"
-                    aria-label={describe(place, reading, unit)}
+                    aria-label={describe(place, reading)}
                     aria-current={Boolean(current && isSamePlace(place, current))}
                     onClick={() => onSelect(place)}
                   >
                     <MiniOrb reading={reading} />
                     <span className="place-name">{placeTitle(place)}</span>
-                    <strong>{reading ? `${toDegrees(reading.temp, unit)}°` : '–'}</strong>
                   </button>
                 </li>
               );

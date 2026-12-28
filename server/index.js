@@ -10,6 +10,8 @@ const TYPES = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
 };
 
 const serveFile = (req, res) => {
@@ -22,8 +24,15 @@ const serveFile = (req, res) => {
   }
   const isFile = path.startsWith(DIST + sep) && existsSync(path) && statSync(path).isFile();
   const file = isFile ? path : join(DIST, 'index.html');
-  res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
-  createReadStream(file).pipe(res);
+  res.writeHead(200, {
+    'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
+    'X-Content-Type-Options': 'nosniff',
+    // Files in assets get a new name whenever they change.
+    'Cache-Control': file.startsWith(join(DIST, 'assets') + sep) ? 'public, max-age=31536000, immutable' : 'no-cache',
+  });
+  createReadStream(file)
+    .on('error', () => res.destroy())
+    .pipe(res);
 };
 
 const port = process.env.PORT || 3000;

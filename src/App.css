@@ -830,8 +830,21 @@
 
 .ask label {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 14px;
   font-weight: 600;
+}
+
+/* Keeps the pin on the same line as the name */
+.ask-place {
+  display: inline-block;
+}
+
+.ask-place svg {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.2em;
+  vertical-align: -0.12em;
+  fill: currentColor;
 }
 
 .ask-row {

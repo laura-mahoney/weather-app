@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { api } from '../lib/api';
 
+// Stand-ins for a place with no name, which don't read well after "in".
+const UNNAMED = ['This spot', 'Your location'];
+
 const AskWizard = ({ place, name, unit, onStatus }) => {
   const [question, setQuestion] = useState('');
   const [reply, setReply] = useState(null);
@@ -40,14 +43,27 @@ const AskWizard = ({ place, name, unit, onStatus }) => {
 
   return (
     <form className="card ask" onSubmit={handleSubmit} noValidate>
-      <label htmlFor="question">Ask the Wizard about your plans</label>
+      <label htmlFor="question">
+        Ask the Wizard for advice about your plans
+        {!UNNAMED.includes(name) && (
+          <>
+            {' in '}
+            <span className="ask-place">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fillRule="evenodd" d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.5 15 12 22 12 22s7.5-7 7.5-12.5A7.5 7.5 0 0 0 12 2Zm0 10.3a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6Z" />
+              </svg>
+              {name}
+            </span>
+          </>
+        )}
+      </label>
       <div className="ask-row">
         <input
           id="question"
           type="text"
           maxLength={300}
           autoComplete="off"
-          placeholder="Biking home at 6"
+          placeholder="Do I need a jacket?"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           aria-invalid={Boolean(error)}
