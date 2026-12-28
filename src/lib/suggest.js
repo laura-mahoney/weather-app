@@ -1,7 +1,7 @@
-import { UserError } from './errors.js';
-import { getStateName, joinLabel } from './places.js';
+import { getStateName, joinLabel } from '../../shared/places';
 
 // Free for non-commercial use, with no key: https://open-meteo.com/en/docs/geocoding-api
+// Asked from the visitor's browser, like the weather in forecast.js.
 const URL_BASE = 'https://geocoding-api.open-meteo.com/v1/search';
 const MOST = 6;
 const MOST_REMEMBERED = 500;
@@ -80,7 +80,7 @@ export const suggestPlaces = async (text) => {
     if (places.length === 0 && state && getStateName(state)) places = await find(`${city}, ${state}`);
   } catch (error) {
     console.error(error);
-    throw new UserError(502, 'Place search is not responding. Try again in a moment.');
+    throw new Error('Place search is not responding. Try again in a moment.');
   }
   if (remembered.size >= MOST_REMEMBERED) remembered.delete(remembered.keys().next().value);
   remembered.set(key, places);

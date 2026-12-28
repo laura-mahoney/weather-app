@@ -1,5 +1,5 @@
 import { env } from './env.js';
-import { joinLabel } from './places.js';
+import { joinLabel } from '../shared/places.js';
 
 // Names a spot on the map with OpenStreetMap's free service. Its rules: at most
 // one lookup a second for the whole site, remember answers, say which app is

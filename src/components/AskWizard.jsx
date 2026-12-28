@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../lib/api';
+import { getForecast } from '../lib/forecast';
 
 // Stand-ins for a place with no name, which don't read well after "in".
 const UNNAMED = ['This spot', 'Your location'];
@@ -22,14 +23,16 @@ const AskWizard = ({ place, name, unit, onStatus }) => {
     setAsking(true);
     onStatus('thinking');
     try {
+      const { timezone, readings } = await getForecast(place.latitude, place.longitude);
       setReply(
         await api('wizard', {
           body: {
             question,
             unit,
             place: place.label || name,
-            latitude: place.latitude,
-            longitude: place.longitude,
+            timezone,
+            // Numbers only, in the order server/api.js reads them.
+            readings: readings.map((r) => [r.time, r.temp, r.feelsLike, r.code, r.wind, r.rainChance]),
           },
         })
       );

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
+import { suggestPlaces } from '../lib/suggest';
 import PlaceSearch from './PlaceSearch';
 
 const LOCATION_ERRORS = {
@@ -66,7 +67,7 @@ const WeatherForm = ({ getWeather, initialPlace, isAdding }) => {
     setSearching('place');
     try {
       // The best match comes first.
-      const places = await api('places/suggest', { params: { q: query } });
+      const places = await suggestPlaces(query);
       if (search !== latestSearch.current) return;
       if (places.length === 0) {
         setErrors({ place: 'No place found. Check the spelling, or add a state or country.' });

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { api } from '../lib/api';
+import { suggestPlaces } from '../lib/suggest';
 
 const FEWEST_LETTERS = 3;
 const PAUSE = 180; // milliseconds of quiet before looking
@@ -56,7 +56,7 @@ const PlaceSearch = ({ label, query, error, shouldFocus, isDone, onType, onPick 
     setTimeout(async () => {
       if (search !== latest.current) return;
       try {
-        const places = await api('places/suggest', { params: { q: text } });
+        const places = await suggestPlaces(text);
         if (search !== latest.current) return;
         // The page ends at the bottom of the sky, so the list scrolls instead.
         const page = inputRef.current.closest('.container').getBoundingClientRect();

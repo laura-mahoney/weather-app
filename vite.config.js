@@ -15,10 +15,11 @@ const api = {
 }
 
 // Link previews need full addresses, so they only appear when SITE_URL is set.
+// Render, the host, gives the address by itself.
 const linkPreview = {
   name: 'link-preview',
   transformIndexHtml: () => {
-    const site = env('SITE_URL')?.replace(/\/+$/, '')
+    const site = (env('SITE_URL') || env('RENDER_EXTERNAL_URL'))?.replace(/\/+$/, '')
     if (!site) return []
     const tags = {
       'og:url': `${site}/`,

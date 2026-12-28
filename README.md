@@ -33,16 +33,17 @@ While `npm run dev` is running, open http://localhost:5173/?demo to switch betwe
 - `src/`: the page. Mood ring colors are in `src/lib/mood.js`, and the swirling stone is in `src/lib/stone.js`; sky and orb colors for each kind of weather are at the top of `src/App.css`; rain, snow, stars and lightning are in `src/lib/scene.js`.
 - Sharing (`src/components/ShareMenu.jsx`) uses the device's share menu, or a small menu of its own where there isn't one. The picture is drawn in the browser by `src/lib/shareCard.js`, the message is in `src/lib/shareText.js`, and the Wizard's lines are in `src/lib/wizardLines.js`.
 - Saved places are kept in the visitor's browser (`src/lib/savedPlaces.js`), up to six, and refresh every ten minutes while the page is open.
-- Weather (`server/forecast.js`) and place search (`server/suggest.js`) come from [Open-Meteo](https://open-meteo.com/), which needs no key and is free for non-commercial use, under 10,000 requests a day. Its place data is from [GeoNames](https://www.geonames.org/).
+- Weather (`src/lib/forecast.js`) and place search (`src/lib/suggest.js`) come straight to the visitor's browser from [Open-Meteo](https://open-meteo.com/), which needs no key and is free for non-commercial use, under 10,000 requests a day. The free allowance is counted per internet address, and hosts share theirs between many apps, so don't move these calls to the server. Its place data is from [GeoNames](https://www.geonames.org/).
 - City names for "Use my location" and typed coordinates come from OpenStreetMap's [Nominatim](https://nominatim.org/) (`server/nameSpot.js`). Read its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) before changing that file: at most one lookup a second for the whole site, no search-as-you-type, answers remembered, and credit shown on the page.
 - The orb's expressions, and which weather brings them out, are in `src/lib/face.js`.
-- `server/`: talks to the weather services and Claude, so the key never reaches the browser. The Wizard's personality and model are in `server/wizard.js`.
+- `server/`: names spots on the map and talks to Claude, so the key never reaches the browser. The Wizard's personality and model are in `server/wizard.js`.
+- `shared/`: weather descriptions and place labels, used by both the page and the server.
 
 ## Before you put it online
 
 - The host has to run Node (`npm run build`, then `npm start`). A static-only host can't run the server.
 - Set `ANTHROPIC_API_KEY` in the host's settings instead of uploading `.env`.
 - Set `PLACE_NAMES_USER_AGENT` there too, to the site's name and address. OpenStreetMap asks to know who is calling.
-- Set `SITE_URL` to the site's address before building, so shared links show a picture.
+- Set `SITE_URL` to the site's address before building, so shared links show a picture. Render fills this in by itself.
 - Set `PROXY_COUNT` to the number of proxies the host puts in front of the site, usually 1. Without it, all visitors share one question limit. If it's too high, visitors can dodge the limit.
 - Set a spending limit in the Claude Console. The app allows 10 questions an hour per visitor and 200 a day for the whole site, counted in memory (`server/api.js`).

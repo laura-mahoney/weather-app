@@ -8,6 +8,7 @@ What we've added and when, and what we could add next. Times are US Eastern.
 
 | Time | Feature | What it does |
 | --- | --- | --- |
+| 1:59 AM | Online | The site is at https://weatherwizard-msi5.onrender.com, hosted on Render. Weather and place search now come straight to each visitor's browser |
 | 1:06 AM | Lively saved places | Every saved place moves to match its weather: suns dance, sleepers breathe, rain and snow fall, lightning flashes and clouds drift. New ones pop in |
 | 12:57 AM | Ready to go online | A sun icon for the browser tab and a picture for shared links; the Wizard's limit tells visitors apart, with 200 questions a day for the whole site; odd web addresses no longer stop the server |
 | 12:52 AM | Simpler saved places | Saved places show just the name and a little sun or moon that matches the weather there, with no temperature |
@@ -66,7 +67,6 @@ Not built yet.
 
 ### Bigger
 
-- **Going online:** the app is ready. Next is choosing a host.
 - **Site link on the shared picture:** once the site is online. Shared messages already add it.
 - **Morning note:** one useful sentence each morning, based on your routine. Needs the site online and the Wizard connected.
 - **Trip mode:** a packing list for a place and dates.

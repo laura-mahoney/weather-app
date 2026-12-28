@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api } from '../lib/api';
+import { getCurrent } from '../lib/forecast';
 import { loadPlaces, placeKey, STORAGE_KEY, storePlaces } from '../lib/savedPlaces';
 
 const FRESH_FOR = 10 * 60 * 1000;
@@ -33,7 +33,7 @@ const useSavedPlaces = () => {
         if (Date.now() - (requestedAt.current[key] ?? 0) < FRESH_FOR) return;
         requestedAt.current[key] = Date.now();
         try {
-          const reading = await api('weather/now', { params: { lat: place.latitude, lon: place.longitude } });
+          const reading = await getCurrent(place.latitude, place.longitude);
           setReadings((all) => ({ ...all, [key]: reading }));
         } catch {
           delete requestedAt.current[key]; // Try again at the next check.

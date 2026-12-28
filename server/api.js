@@ -1,14 +1,13 @@
+import { WEATHER } from '../shared/conditions.js';
 import { env } from './env.js';
 import { UserError } from './errors.js';
-import { getCurrent, getForecast } from './forecast.js';
 import { nameSpot } from './nameSpot.js';
-import { suggestPlaces } from './suggest.js';
 import { askWizard } from './wizard.js';
 
 const MAX_QUESTION = 300;
 const QUESTIONS_PER_HOUR = 10;
 const QUESTIONS_PER_DAY = 200; // For the whole site
-const HOURS_SHOWN = 13; // Now, and the next 12
+const MOST_READINGS = 200;
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
@@ -51,7 +50,7 @@ const readJson = async (req) => {
   let body = '';
   for await (const chunk of req) {
     body += chunk;
-    if (body.length > 5000) throw new UserError(413, 'That is too long.');
+    if (body.length > 20_000) throw new UserError(413, 'That is too long.');
   }
   try {
     return JSON.parse(body) ?? {};
@@ -60,27 +59,49 @@ const readJson = async (req) => {
   }
 };
 
-const routes = {
-  'GET /api/places/suggest': async (req, params) => suggestPlaces((params.get('q') ?? '').slice(0, 100)),
+// The forecast comes from the visitor's browser, so take only numbers that make
+// sense, and never any text that could speak to the Wizard.
+const isBetween = (value, low, high) => typeof value === 'number' && value >= low && value <= high;
+const readForecast = (timezone, readings) => {
+  const isValid =
+    isBetween(timezone, -86_400, 86_400) &&
+    Array.isArray(readings) &&
+    readings.length > 0 &&
+    readings.length <= MOST_READINGS &&
+    readings.every(
+      (reading) =>
+        Array.isArray(reading) &&
+        isBetween(reading[0], 0, 1e11) &&
+        isBetween(reading[1], -200, 200) &&
+        isBetween(reading[2], -200, 200) &&
+        isBetween(reading[3], 0, 99) &&
+        isBetween(reading[4], 0, 500) &&
+        (reading[5] === null || isBetween(reading[5], 0, 100))
+    );
+  if (!isValid) throw new UserError(400, 'That forecast could not be read. Refresh the page and try again.');
+  return {
+    timezone,
+    readings: readings.map(([time, temp, feelsLike, code, wind, rainChance]) => ({
+      time,
+      temp,
+      feelsLike,
+      description: WEATHER[code]?.[1] ?? 'cloudy',
+      wind,
+      rainChance,
+    })),
+  };
+};
 
+const routes = {
   'GET /api/places/name': async (req, params) =>
     nameSpot(...readCoordinates(params.get('lat'), params.get('lon'))),
 
-  'GET /api/weather': async (req, params) => {
-    const forecast = await getForecast(...readCoordinates(params.get('lat'), params.get('lon')));
-    return { ...forecast, readings: forecast.readings.slice(0, HOURS_SHOWN) };
-  },
-
-  'GET /api/weather/now': async (req, params) =>
-    getCurrent(...readCoordinates(params.get('lat'), params.get('lon'))),
-
   'POST /api/wizard': async (req) => {
-    const { question, unit, place, latitude, longitude } = await readJson(req);
-    const coordinates = readCoordinates(latitude, longitude);
+    const { question, unit, place, timezone, readings } = await readJson(req);
     if (typeof question !== 'string' || !question.trim()) throw new UserError(400, 'Ask the Wizard something first.');
     if (question.length > MAX_QUESTION) throw new UserError(400, `Keep it under ${MAX_QUESTION} characters.`);
+    const forecast = readForecast(timezone, readings);
     limitQuestions(getVisitor(req));
-    const forecast = await getForecast(...coordinates);
     return askWizard({
       question: question.trim(),
       unit: unit === 'C' ? 'C' : 'F',

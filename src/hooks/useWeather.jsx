@@ -1,6 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { api } from '../lib/api';
+import { getForecast } from '../lib/forecast';
 import { saveLastPlace } from '../lib/lastPlace';
+
+const HOURS_SHOWN = 13; // Now, and the next 12
 
 const useWeather = () => {
   const [weather, setWeather] = useState(null);
@@ -13,15 +16,14 @@ const useWeather = () => {
   const getWeather = useCallback(async (place) => {
     const request = ++latestRequest.current;
     try {
-      const params = { lat: place.latitude, lon: place.longitude };
-      const [data, spot] = await Promise.all([
-        api('weather', { params }),
+      const [{ timezone, readings }, spot] = await Promise.all([
+        getForecast(place.latitude, place.longitude),
         // Typed coordinates have no name yet. The weather can do without one.
-        place.name ? place : api('places/name', { params }).catch(() => null),
+        place.name ? place : api('places/name', { params: { lat: place.latitude, lon: place.longitude } }).catch(() => null),
       ]);
       if (request !== latestRequest.current) return null;
       const name = spot?.name ?? 'This spot';
-      setWeather({ ...data, place, name });
+      setWeather({ timezone, readings: readings.slice(0, HOURS_SHOWN), place, name });
       setLookups((count) => count + 1);
       setError(null);
       saveLastPlace(place);
